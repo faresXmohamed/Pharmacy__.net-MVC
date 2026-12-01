@@ -17,6 +17,10 @@ namespace Pharmacy.DAL.Configurations
                    .IsRequired()
                    .HasMaxLength(100);
 
+            builder.Property(a => a.Area)
+                   .IsRequired()
+                   .HasMaxLength(100);
+
             builder.Property(a => a.Street)
                    .IsRequired()
                    .HasMaxLength(200);
@@ -24,6 +28,9 @@ namespace Pharmacy.DAL.Configurations
             builder.Property(a => a.Building)
                    .IsRequired()
                    .HasMaxLength(100);
+
+            builder.Property(a => a.ApartmentNumber)
+                   .HasMaxLength(50);
 
             builder.Property(a => a.Latitude)
                    .HasPrecision(9, 6);

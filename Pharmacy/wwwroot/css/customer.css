@@ -167,7 +167,7 @@ img {
 }
 
 .header-login:hover {
-    color: var(--customer-primary);
+    color: red;
 }
 
 .cart-link {

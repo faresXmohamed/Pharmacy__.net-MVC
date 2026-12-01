@@ -1,10 +1,11 @@
-﻿@{
+﻿@model Pharmacy.ViewModels.CheckoutViewModel
+
+@{
     ViewData["Title"] = "Checkout";
 }
 
 <main>
 
-    <!-- Page Banner -->
     <section class="customer-page-banner">
         <div class="container">
 
@@ -22,18 +23,23 @@
         </div>
     </section>
 
-    <!-- Checkout -->
     <section class="checkout-section">
         <div class="container">
 
-            <form id="checkoutForm" data-checkout-form>
+            <form asp-controller="Checkout"
+                  asp-action="PlaceOrder"
+                  method="post"
+                  id="checkoutForm"
+                  data-checkout-form
+                  data-server-checkout>
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger"></div>
 
                 <div class="checkout-layout">
 
-                    <!-- Checkout Form -->
                     <div class="checkout-main">
 
-                        <!-- Customer Information -->
                         <div class="checkout-card">
 
                             <div class="checkout-card-header">
@@ -48,46 +54,48 @@
                             <div class="form-grid">
 
                                 <div class="form-group">
-                                    <label for="customerName">Full Name *</label>
+                                    <label asp-for="FullName">Full Name *</label>
 
-                                    <input type="text"
-                                           id="customerName"
-                                           name="customerName"
+                                    <input asp-for="FullName"
                                            class="form-control"
                                            placeholder="Enter your full name"
                                            autocomplete="name"
-                                           required>
+                                           required />
+
+                                    <span asp-validation-for="FullName"
+                                          class="text-danger"></span>
                                 </div>
 
                                 <div class="form-group">
-                                    <label for="customerPhone">Phone Number *</label>
+                                    <label asp-for="PhoneNumber">Phone Number *</label>
 
-                                    <input type="tel"
-                                           id="customerPhone"
-                                           name="customerPhone"
+                                    <input asp-for="PhoneNumber"
                                            class="form-control"
                                            placeholder="01XXXXXXXXX"
                                            autocomplete="tel"
                                            pattern="01[0-9]{9}"
                                            maxlength="11"
-                                           required>
+                                           required />
+
+                                    <span asp-validation-for="PhoneNumber"
+                                          class="text-danger"></span>
                                 </div>
 
                                 <div class="form-group full-width">
-                                    <label for="customerEmail">Email Address</label>
+                                    <label asp-for="Email">Email Address</label>
 
-                                    <input type="email"
-                                           id="customerEmail"
-                                           name="customerEmail"
+                                    <input asp-for="Email"
                                            class="form-control"
                                            placeholder="example@email.com"
-                                           autocomplete="email">
+                                           autocomplete="email" />
+
+                                    <span asp-validation-for="Email"
+                                          class="text-danger"></span>
                                 </div>
 
                             </div>
                         </div>
 
-                        <!-- Branch Selection -->
                         <div class="checkout-card">
 
                             <div class="checkout-card-header">
@@ -103,22 +111,19 @@
                             </div>
 
                             <div class="form-group">
-                                <label for="selectedBranch">
+                                <label asp-for="BranchId">
                                     Pharmacy Branch *
                                 </label>
 
-                                <select id="selectedBranch"
-                                        name="branchId"
+                                <select asp-for="BranchId"
+                                        asp-items="Model.Branches"
                                         class="form-control"
                                         required>
-
                                     <option value="">Select a branch</option>
-                                    <option value="BR-001">Sheikh Zayed Branch</option>
-                                    <option value="BR-002">6th of October Branch</option>
-                                    <option value="BR-003">Dokki Branch</option>
-                                    <option value="BR-004">Maadi Branch</option>
-
                                 </select>
+
+                                <span asp-validation-for="BranchId"
+                                      class="text-danger"></span>
                             </div>
 
                             <div class="branch-note">
@@ -131,7 +136,6 @@
 
                         </div>
 
-                        <!-- Delivery Address -->
                         <div class="checkout-card">
 
                             <div class="checkout-card-header">
@@ -146,72 +150,70 @@
                             <div class="form-grid">
 
                                 <div class="form-group">
-                                    <label for="city">City *</label>
+                                    <label asp-for="City">City *</label>
 
-                                    <input type="text"
-                                           id="city"
-                                           name="city"
+                                    <input asp-for="City"
                                            class="form-control"
                                            placeholder="Enter city"
-                                           required>
+                                           required />
+
+                                    <span asp-validation-for="City"
+                                          class="text-danger"></span>
                                 </div>
 
                                 <div class="form-group">
-                                    <label for="area">Area *</label>
+                                    <label asp-for="Area">Area *</label>
 
-                                    <input type="text"
-                                           id="area"
-                                           name="area"
+                                    <input asp-for="Area"
                                            class="form-control"
                                            placeholder="Enter area"
-                                           required>
+                                           required />
+
+                                    <span asp-validation-for="Area"
+                                          class="text-danger"></span>
                                 </div>
 
                                 <div class="form-group full-width">
-                                    <label for="streetAddress">
+                                    <label asp-for="StreetAddress">
                                         Street Address *
                                     </label>
 
-                                    <input type="text"
-                                           id="streetAddress"
-                                           name="streetAddress"
+                                    <input asp-for="StreetAddress"
                                            class="form-control"
-                                           placeholder="Street name and building number"
+                                           placeholder="Street name"
                                            autocomplete="street-address"
-                                           required>
+                                           required />
+
+                                    <span asp-validation-for="StreetAddress"
+                                          class="text-danger"></span>
                                 </div>
 
                                 <div class="form-group">
-                                    <label for="buildingNumber">
+                                    <label asp-for="BuildingNumber">
                                         Building Number
                                     </label>
 
-                                    <input type="text"
-                                           id="buildingNumber"
-                                           name="buildingNumber"
+                                    <input asp-for="BuildingNumber"
                                            class="form-control"
-                                           placeholder="Building number">
+                                           placeholder="Building number" />
                                 </div>
 
                                 <div class="form-group">
-                                    <label for="apartmentNumber">
+                                    <label asp-for="ApartmentNumber">
                                         Apartment Number
                                     </label>
 
-                                    <input type="text"
-                                           id="apartmentNumber"
-                                           name="apartmentNumber"
+                                    <input asp-for="ApartmentNumber"
                                            class="form-control"
-                                           placeholder="Apartment number">
+                                           placeholder="Apartment number" />
                                 </div>
 
                                 <div class="form-group full-width">
-                                    <label for="deliveryNotes">
+                                    <label asp-for="DeliveryNotes">
                                         Additional Notes
                                     </label>
 
-                                    <textarea id="deliveryNotes"
-                                              name="deliveryNotes"
+                                    <textarea asp-for="DeliveryNotes"
                                               class="form-control"
                                               rows="3"
                                               placeholder="Landmark or delivery instructions"></textarea>
@@ -220,7 +222,6 @@
                             </div>
                         </div>
 
-                        <!-- Payment Method -->
                         <div class="checkout-card">
 
                             <div class="checkout-card-header">
@@ -234,11 +235,10 @@
 
                             <label class="payment-option selected">
 
-                                <input type="radio"
-                                       name="paymentMethod"
+                                <input asp-for="PaymentMethod"
+                                       type="radio"
                                        value="CashOnDelivery"
-                                       checked
-                                       required>
+                                       required />
 
                                 <span class="payment-option-icon">EGP</span>
 
@@ -253,6 +253,9 @@
 
                             </label>
 
+                            <span asp-validation-for="PaymentMethod"
+                                  class="text-danger"></span>
+
                             <div class="payment-note">
                                 Online payment is not available in
                                 this version.
@@ -262,7 +265,6 @@
 
                     </div>
 
-                    <!-- Order Summary -->
                     <aside class="checkout-sidebar">
 
                         <div class="summary-card">
@@ -272,9 +274,27 @@
                             <div class="checkout-cart-items"
                                  data-checkout-items>
 
-                                <p class="summary-empty">
-                                    Your order items will appear here.
-                                </p>
+                                @if (Model.Items != null && Model.Items.Any())
+                                {
+                                    @foreach (var item in Model.Items)
+                                    {
+                                        <div class="summary-row">
+                                            <span>
+                                                @item.MedicineName × @item.Quantity
+                                            </span>
+
+                                            <strong>
+                                                EGP @item.Total.ToString("N2")
+                                            </strong>
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <p class="summary-empty">
+                                        Your cart is empty.
+                                    </p>
+                                }
 
                             </div>
 
@@ -284,7 +304,7 @@
                                 <span>Subtotal</span>
 
                                 <strong data-cart-subtotal>
-                                    EGP 0.00
+                                    EGP @Model.SubTotal.ToString("N2")
                                 </strong>
                             </div>
 
@@ -292,7 +312,7 @@
                                 <span>Delivery Fee</span>
 
                                 <strong data-cart-delivery>
-                                    EGP 0.00
+                                    EGP @Model.DeliveryFee.ToString("N2")
                                 </strong>
                             </div>
 
@@ -302,7 +322,7 @@
                                 <span>Total</span>
 
                                 <strong data-cart-total>
-                                    EGP 0.00
+                                    EGP @Model.Total.ToString("N2")
                                 </strong>
                             </div>
 

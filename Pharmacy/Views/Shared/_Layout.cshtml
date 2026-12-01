@@ -1,4 +1,9 @@
-﻿
+﻿@using System.Security.Claims
+@using Microsoft.AspNetCore.Identity
+@using Pharmacy.BLL.Entities
+
+@inject UserManager<ApplicationUser> UserManager
+
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
@@ -25,13 +30,45 @@
 
             <nav class="customer-nav">
                 <a asp-controller="Home" asp-action="Index">Home</a>
-                <a asp-controller="Medicines" asp-action="Index">Medicines</a>
+                <a asp-controller="Medicine" asp-action="Index">Medicines</a>
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="MyOrders" asp-action="Index">My Orders</a>
+                }
             </nav>
 
             <div class="customer-header-actions">
-                <a asp-controller="Account" asp-action="Login" class="header-login">
-                    Login
-                </a>
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    var currentUser = await UserManager.GetUserAsync(User);
+
+                   
+
+                    <a asp-controller="Account" asp-action="MyAccount">
+                        My Account
+                    </a>
+
+                    <form asp-controller="Account"
+                          asp-action="Logout"
+                          method="post"
+                          style="display:inline;">
+                        <button type="submit" class="header-login">
+                            Logout
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="header-login">
+                        Login
+                    </a>
+
+                    <a asp-controller="Account" asp-action="Register">
+                        Register
+                    </a>
+                }
 
                 <a asp-controller="Cart" asp-action="Index" class="cart-link">
                     <span class="cart-icon">🛒</span>
@@ -69,14 +106,23 @@
                 <div class="footer-links">
                     <h3>Quick Links</h3>
                     <a asp-controller="Home" asp-action="Index">Home</a>
-                    <a asp-controller="Medicines" asp-action="Index">Medicines</a>
+                    <a asp-controller="Medicine" asp-action="Index">Medicines</a>
                     <a asp-controller="Cart" asp-action="Index">Shopping Cart</a>
-                    <a asp-controller="Account" asp-action="Login">Login</a>
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a asp-controller="Account" asp-action="MyAccount">My Account</a>
+                        <a asp-controller="MyOrders" asp-action="Index">My Orders</a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login">Login</a>
+                    }
                 </div>
 
                 <div class="footer-links">
                     <h3>Customer Help</h3>
-                    <a asp-controller="Medicines" asp-action="Index">Browse Products</a>
+                    <a asp-controller="Medicine" asp-action="Index">Browse Products</a>
                     <a asp-controller="Cart" asp-action="Index">View Cart</a>
                     <a asp-controller="Account" asp-action="Register">Create Account</a>
                 </div>

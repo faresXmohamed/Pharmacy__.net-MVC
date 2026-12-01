@@ -461,18 +461,26 @@
     document.addEventListener("submit", (event) => {
       const form = event.target;
 
-      if (!(form instanceof HTMLFormElement)) return;
-      if (form.hasAttribute("data-checkout-form")) return;
+        if (!(form instanceof HTMLFormElement)) return;
+        if (form.hasAttribute("data-checkout-form")) return;
 
-      const supportedForms = [
-        "[data-auth-form]",
-        "#addBranchForm",
-        "#editBranchForm",
-        "#addMedicineForm",
-        "#editMedicineForm"
-      ].join(",");
+        if (form.id === "addMedicineForm") {
+            return;
+        }
 
-      if (!form.matches(supportedForms)) return;
+        const supportedForms = [
+            "[data-auth-form]",
+            "#addBranchForm",
+            "#editBranchForm",
+            "#addMedicineForm",
+            "#editMedicineForm"
+        ].join(",");
+
+        if (!form.matches(supportedForms)) return;
+
+        if (form.id === "registerForm" || form.id === "loginForm") return;
+
+       
 
       event.preventDefault();
 

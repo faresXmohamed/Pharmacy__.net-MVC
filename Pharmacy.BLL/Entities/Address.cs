@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-
-namespace Pharmacy.BLL.Entities
+﻿namespace Pharmacy.BLL.Entities
 {
     public class Address
     {
@@ -15,9 +8,13 @@ namespace Pharmacy.BLL.Entities
 
         public string City { get; set; } = string.Empty;
 
+        public string Area { get; set; } = string.Empty;
+
         public string Street { get; set; } = string.Empty;
 
         public string Building { get; set; } = string.Empty;
+
+        public string? ApartmentNumber { get; set; }
 
         public decimal Latitude { get; set; }
 
@@ -25,10 +22,9 @@ namespace Pharmacy.BLL.Entities
 
         public bool IsDefault { get; set; }
 
-        // Navigation Property
         public ApplicationUser User { get; set; }
+
         public ICollection<Order> Orders { get; set; }
-              = new List<Order>();
+            = new List<Order>();
     }
 }
-

@@ -194,6 +194,23 @@
         });
     }
 
+    async function refreshCartCount() {
+        try {
+            const response = await fetch("/Cart/GetCount");
+
+            if (!response.ok) return;
+
+            const result = await response.json();
+
+            getElements("[data-cart-count]").forEach(element => {
+                element.textContent = result.count;
+            });
+        }
+        catch (error) {
+            console.error("Cart count error:", error);
+        }
+    }
+
     function updateCartTotals() {
         const totals = getCartTotals();
 
@@ -299,6 +316,14 @@
        ===================================== */
 
     function renderCart() {
+        // Server-rendered Cart and Checkout must use database data.
+        if (
+            getElement("[data-server-cart]") ||
+            getElement("[data-server-checkout]")
+        ) {
+            return;
+        }
+
         const cart = getCart();
 
         const cartContainer = getElement("[data-cart-items]");
@@ -341,6 +366,11 @@
        ===================================== */
 
     function renderCheckoutItems() {
+        // Checkout items are rendered by the server from the database.
+        if (getElement("[data-server-checkout]")) {
+            return;
+        }
+
         const container = getElement("[data-checkout-items]");
 
         if (!container) return;
@@ -379,19 +409,66 @@
        ===================================== */
 
     function initAddToCart() {
-        document.addEventListener("click", event => {
+        document.addEventListener("click", async event => {
             const button = event.target.closest("[data-add-to-cart]");
 
             if (!button) return;
 
-            const product = {
-                id: button.dataset.productId,
-                name: button.dataset.productName,
-                price: Number(button.dataset.productPrice),
-                image: button.dataset.productImage || ""
-            };
+            const medicineId = button.dataset.productId;
 
-            addToCart(product);
+            const token = getElement(
+                'input[name="__RequestVerificationToken"]'
+            )?.value;
+
+            if (!token) {
+                showMessage("Security token is missing.", "error");
+                return;
+            }
+
+            button.disabled = true;
+
+            try {
+                const response = await fetch("/Cart/AddItem", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    body: new URLSearchParams({
+                        medicineId: medicineId,
+                        quantity: 1,
+                        __RequestVerificationToken: token
+                    })
+                });
+
+                if (
+                    response.redirected &&
+                    response.url.includes("/Account/Login")
+                ) {
+                    window.location.href = response.url;
+                    return;
+                }
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    showMessage(
+                        result.message || "Unable to add medicine.",
+                        "error"
+                    );
+                    return;
+                }
+
+                showMessage(result.message);
+
+                await refreshCartCount();
+            }
+            catch (error) {
+                console.error("Add to cart error:", error);
+                showMessage("Something went wrong.", "error");
+            }
+            finally {
+                button.disabled = false;
+            }
         });
     }
 
@@ -400,26 +477,104 @@
        ===================================== */
 
     function initCartActions() {
-        document.addEventListener("click", event => {
+        document.addEventListener("click", async event => {
             const button = event.target.closest("[data-cart-action]");
 
             if (!button) return;
 
             const productId = button.dataset.productId;
-            const action = button.dataset.cartAction;
+            let action = button.dataset.cartAction;
 
             if (!productId) return;
 
+            const serverCart = getElement("[data-server-cart]");
+
+            if (!serverCart) {
+                if (action === "increase") {
+                    changeQuantity(productId, 1);
+                } else if (action === "decrease") {
+                    changeQuantity(productId, -1);
+                } else if (action === "remove") {
+                    removeFromCart(productId);
+                }
+
+                return;
+            }
+
+            const token = getElement(
+                'input[name="__RequestVerificationToken"]'
+            )?.value;
+
+            if (!token) {
+                showMessage("Security token is missing.", "error");
+                return;
+            }
+
+            const item = button.closest(".cart-item");
+
+            const quantityElement = item?.querySelector(
+                ".quantity-control span"
+            );
+
+            let quantity = Number(quantityElement?.textContent);
+
             if (action === "increase") {
-                changeQuantity(productId, 1);
+                quantity++;
+            }
+            else if (action === "decrease") {
+                quantity--;
+            }
+            else if (action !== "remove") {
+                return;
             }
 
-            if (action === "decrease") {
-                changeQuantity(productId, -1);
+            if (action !== "remove" && quantity < 1) {
+                action = "remove";
             }
 
-            if (action === "remove") {
-                removeFromCart(productId);
+            button.disabled = true;
+
+            try {
+                const url = action === "remove"
+                    ? "/Cart/RemoveItem"
+                    : "/Cart/UpdateQuantity";
+
+                const body = {
+                    medicineId: productId,
+                    __RequestVerificationToken: token
+                };
+
+                if (action !== "remove") {
+                    body.quantity = quantity;
+                }
+
+                const response = await fetch(url, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    body: new URLSearchParams(body)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    showMessage(
+                        result.message || "Unable to update cart.",
+                        "error"
+                    );
+
+                    button.disabled = false;
+                    return;
+                }
+
+                showMessage(result.message);
+                window.location.reload();
+            }
+            catch (error) {
+                console.error("Cart action error:", error);
+                showMessage("Something went wrong.", "error");
+                button.disabled = false;
             }
         });
     }
@@ -432,6 +587,7 @@
         const searchInput = getElement("[data-medicine-search]");
         const categoryFilter = getElement("[data-category-filter]");
         const branchFilter = getElement("#branchFilter");
+        const sortSelect = getElement("[data-product-sort]");
 
         const products = getElements("[data-medicine-item]");
 
@@ -448,25 +604,27 @@
 
             const selectedBranch = branchFilter
                 ? branchFilter.value
-                : "";
+                : "all";
 
             let visibleCount = 0;
 
             products.forEach(product => {
                 const name = product.textContent.toLowerCase();
                 const category = product.dataset.category || "";
-                const branch = product.dataset.branch || "";
+
+                const branches = (product.dataset.branch || "")
+                    .split(",")
+                    .filter(id => id !== "");
 
                 const matchesSearch = name.includes(searchTerm);
 
                 const matchesCategory =
-                    !selectedCategory ||
                     selectedCategory === "all" ||
                     category === selectedCategory;
 
                 const matchesBranch =
-                    !selectedBranch ||
-                    branch === selectedBranch;
+                    selectedBranch === "all" ||
+                    branches.includes(selectedBranch);
 
                 const visible =
                     matchesSearch &&
@@ -503,7 +661,8 @@
             clearButton.addEventListener("click", () => {
                 if (searchInput) searchInput.value = "";
                 if (categoryFilter) categoryFilter.value = "all";
-                if (branchFilter) branchFilter.value = "";
+                if (branchFilter) branchFilter.value = "all";
+                if (sortSelect) sortSelect.value = "default";
 
                 applyFilters();
             });
@@ -517,42 +676,36 @@
        ===================================== */
 
     function initProductSorting() {
-        const sortSelect = getElement(".medicines-toolbar select");
+        const sortSelect = getElement("[data-product-sort]");
         const grid = getElement(".medicines-main .products-grid");
 
         if (!sortSelect || !grid) return;
 
-        sortSelect.addEventListener("change", () => {
-            const products = getElements(
-                "[data-medicine-item]",
-                grid
-            );
+        const originalProducts = getElements(
+            "[data-medicine-item]",
+            grid
+        );
 
-            const sorted = [...products];
+        sortSelect.addEventListener("change", () => {
+            const sorted = [...originalProducts];
 
             if (sortSelect.value === "price-low") {
-                sorted.sort((a, b) => {
-                    return getProductPrice(a) - getProductPrice(b);
-                });
+                sorted.sort((a, b) =>
+                    getProductPrice(a) - getProductPrice(b)
+                );
+            }
+            else if (sortSelect.value === "price-high") {
+                sorted.sort((a, b) =>
+                    getProductPrice(b) - getProductPrice(a)
+                );
+            }
+            else if (sortSelect.value === "name") {
+                sorted.sort((a, b) =>
+                    getProductName(a).localeCompare(getProductName(b))
+                );
             }
 
-            if (sortSelect.value === "price-high") {
-                sorted.sort((a, b) => {
-                    return getProductPrice(b) - getProductPrice(a);
-                });
-            }
-
-            if (sortSelect.value === "name") {
-                sorted.sort((a, b) => {
-                    return getProductName(a).localeCompare(
-                        getProductName(b)
-                    );
-                });
-            }
-
-            sorted.forEach(product => {
-                grid.appendChild(product);
-            });
+            sorted.forEach(product => grid.appendChild(product));
         });
     }
 
@@ -591,64 +744,6 @@
     }
 
     /* =====================================
-       CHECKOUT VALIDATION
-       ===================================== */
-
-    function initCheckout() {
-        const form = getElement("[data-checkout-form]");
-
-        if (!form) return;
-
-        form.addEventListener("submit", event => {
-            event.preventDefault();
-
-            const cart = getCart();
-
-            if (cart.length === 0) {
-                showMessage("Your cart is empty.", "error");
-                return;
-            }
-
-            if (!form.reportValidity()) {
-                return;
-            }
-
-            const formData = new FormData(form);
-            const orderPreview = {
-                customer: {
-                    name: formData.get("customerName"),
-                    phone: formData.get("customerPhone"),
-                    email: formData.get("customerEmail")
-                },
-                branchId: formData.get("branchId"),
-                address: {
-                    city: formData.get("city"),
-                    area: formData.get("area"),
-                    street: formData.get("streetAddress"),
-                    building: formData.get("buildingNumber"),
-                    apartment: formData.get("apartmentNumber"),
-                    notes: formData.get("deliveryNotes")
-                },
-                paymentMethod: formData.get("paymentMethod"),
-                items: cart,
-                totals: getCartTotals()
-            };
-
-            console.log("Demo order preview:", orderPreview);
-
-            showMessage(
-                "Your information is valid. Backend connection is still required.",
-                "success"
-            );
-        });
-    }
-
-    /* =====================================
-       PASSWORD IS NOT HANDLED HERE
-       Auth controls are handled by shared.js.
-       ===================================== */
-
-    /* =====================================
        INITIALIZE
        ===================================== */
 
@@ -658,11 +753,11 @@
 
         renderCart();
 
+        refreshCartCount();
+
         initMedicineFilters();
         initProductSorting();
         initUrlFilters();
-
-        initCheckout();
     }
 
     if (document.readyState === "loading") {

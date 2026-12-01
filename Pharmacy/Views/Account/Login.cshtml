@@ -1,9 +1,10 @@
-﻿@{
+﻿@model Pharmacy.ViewModels.LoginViewModel
+
+@{
     ViewData["Title"] = "Login";
     Layout = "~/Views/Shared/_AuthLayout.cshtml";
 }
 
-<!-- Login Card -->
 <section class="auth-card">
 
     <div class="auth-header">
@@ -11,75 +12,64 @@
         <p>Login to access your PharmaCare account.</p>
     </div>
 
-    <form id="loginForm" data-auth-form>
+    <form asp-controller="Account"
+          asp-action="Login"
+          method="post"
+          id="loginForm"
+          data-auth-form>
 
-        <!-- Email -->
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
         <div class="form-group">
+            <label asp-for="Email">Email Address</label>
 
-            <label for="email">Email Address</label>
-
-            <input type="email"
-                   id="email"
-                   name="email"
+            <input asp-for="Email"
                    class="form-control"
                    placeholder="Enter your email"
-                   autocomplete="email"
-                   required>
+                   autocomplete="email">
 
+            <span asp-validation-for="Email" class="text-danger"></span>
         </div>
 
-        <!-- Password -->
         <div class="form-group">
 
             <div class="form-label-row">
+                <label asp-for="Password">Password</label>
 
-                <label for="password">Password</label>
-
-                <a href="#"
-                   class="auth-forgot-link">
+                <a href="#" class="auth-forgot-link">
                     Forgot Password?
                 </a>
-
             </div>
 
             <div class="password-input-wrapper">
 
-                <input type="password"
-                       id="password"
-                       name="password"
+                <input asp-for="Password"
                        class="form-control"
                        placeholder="Enter your password"
-                       autocomplete="current-password"
-                       minlength="8"
-                       required>
+                       autocomplete="current-password">
 
                 <button type="button"
                         class="password-toggle"
-                        data-password-toggle="password"
+                        data-password-toggle="Password"
                         aria-label="Show password">
                     Show
                 </button>
 
             </div>
 
+            <span asp-validation-for="Password" class="text-danger"></span>
         </div>
 
-        <!-- Remember Me -->
         <div class="auth-options">
-
             <label class="auth-checkbox">
 
-                <input type="checkbox"
-                       name="rememberMe"
-                       value="true">
+                <input asp-for="RememberMe">
 
                 <span>Remember Me</span>
 
             </label>
-
         </div>
 
-        <!-- Submit -->
         <button type="submit"
                 class="btn btn-primary btn-block auth-submit">
             Login
@@ -87,13 +77,11 @@
 
     </form>
 
-    <!-- Register Link -->
     <div class="auth-switch">
         <p>
             Don't have an account?
 
-            <a asp-controller="Account"
-               asp-action="Register">
+            <a asp-controller="Account" asp-action="Register">
                 Create Account
             </a>
         </p>

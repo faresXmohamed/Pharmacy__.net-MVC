@@ -1,4 +1,4 @@
-﻿using Pharmacy.BLL.Entities.Pharmacy.BLL.Entities;
+﻿using Pharmacy.BLL.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;

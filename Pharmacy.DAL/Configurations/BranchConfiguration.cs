@@ -18,6 +18,10 @@ namespace Pharmacy.DAL.Configurations
                    .IsRequired()
                    .HasMaxLength(300);
 
+            builder.Property(b => b.Phone)
+                   .IsRequired()
+                   .HasMaxLength(20);
+
             builder.Property(b => b.Latitude)
                    .HasPrecision(9, 6);
 

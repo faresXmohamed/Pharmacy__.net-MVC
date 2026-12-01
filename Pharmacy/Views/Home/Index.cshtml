@@ -1,4 +1,6 @@
-﻿@{
+﻿@model Pharmacy.ViewModels.HomeViewModel
+
+@{
     ViewData["Title"] = "Home";
 }
 
@@ -18,14 +20,14 @@
                 </h1>
 
                 <p>
-                    Find the medicines you need and order them
+                    Find the Medicine you need and order them
                     online with ease. Your health is our priority.
                 </p>
 
                 <div class="hero-actions">
-                    <a asp-controller="Medicines" asp-action="Index"
+                    <a asp-controller="Medicine" asp-action="Index"
                        class="btn btn-primary">
-                        Shop Medicines
+                        Shop Medicine
                     </a>
 
                     <a href="#categories" class="btn btn-outline">
@@ -57,7 +59,7 @@
             </div>
 
             <form class="medicine-search-form"
-                  asp-controller="Medicines"
+                  asp-controller="Medicine"
                   asp-action="Index"
                   method="get">
 
@@ -65,8 +67,8 @@
 
                 <input type="search"
                        name="search"
-                       placeholder="Search for medicines..."
-                       aria-label="Search medicines">
+                       placeholder="Search for Medicine..."
+                       aria-label="Search Medicine">
 
                 <button type="submit" class="btn btn-primary">
                     Search
@@ -88,7 +90,7 @@
                 <p>Find what you need with ease.</p>
             </div>
 
-            <a asp-controller="Medicines" asp-action="Index"
+            <a asp-controller="Medicine" asp-action="Index"
                class="text-link">
                 View All
             </a>
@@ -96,202 +98,93 @@
 
         <div class="categories-grid">
 
-            <a asp-controller="Medicines" asp-action="Index"
-               asp-route-category="Pain Relief"
-               class="category-card">
-                <span class="category-icon">✚</span>
-                <h3>Pain Relief</h3>
-                <p>For pain care</p>
-            </a>
+            @foreach (var category in Model.Categories)
+            {
+                <a asp-controller="Medicine"
+                   asp-action="Index"
+                   asp-route-category="@category.Id"
+                   class="category-card">
 
-            <a asp-controller="Medicines" asp-action="Index"
-               asp-route-category="Vitamins"
-               class="category-card">
-                <span class="category-icon">✦</span>
-                <h3>Vitamins</h3>
-                <p>Daily vitamins</p>
-            </a>
+                    <span class="category-icon">✚</span>
 
-            <a asp-controller="Medicines" asp-action="Index"
-               asp-route-category="Allergy"
-               class="category-card">
-                <span class="category-icon">❋</span>
-                <h3>Allergy</h3>
-                <p>Allergy care</p>
-            </a>
+                    <h3>@category.Name</h3>
 
-            <a asp-controller="Medicines" asp-action="Index"
-               asp-route-category="Supplements"
-               class="category-card">
-                <span class="category-icon">◈</span>
-                <h3>Supplements</h3>
-                <p>Daily support</p>
-            </a>
+                    <p>@category.Description</p>
+                </a>
+            }
 
         </div>
     </div>
 </section>
 
-<!-- Featured Medicines -->
+<!-- Featured Medicine -->
 <section class="featured-section">
     <div class="container">
 
         <div class="section-header">
             <div>
                 <span class="section-eyebrow">OUR PRODUCTS</span>
-                <h2>Featured Medicines</h2>
+                <h2>Featured Medicine</h2>
                 <p>Browse some of our listed products.</p>
             </div>
 
-            <a asp-controller="Medicines" asp-action="Index"
+            <a asp-controller="Medicine" asp-action="Index"
                class="text-link">
-                View All Medicines
+                View All Medicine
             </a>
         </div>
 
         <div class="products-grid">
 
-            <!-- Product 1 -->
-            <article class="product-card"
-                     data-medicine-item
-                     data-category="Pain Relief">
+            @foreach (var medicine in Model.Medicines.Take(4))
+            {
+                <article class="product-card"
+                         data-medicine-item
+                         data-category="@medicine.Category?.Name">
 
-                <div class="product-image">
-                    <div class="product-image-placeholder">
-                        <span>MED</span>
+                    <div class="product-image">
+                        @if (!string.IsNullOrEmpty(medicine.ImageUrl))
+                        {
+                            <img src="@medicine.ImageUrl"
+                                 alt="@medicine.Name" />
+                        }
+                        else
+                        {
+                            <div class="product-image-placeholder">
+                                <span>MED</span>
+                            </div>
+                        }
                     </div>
 
-                    <span class="product-tag">Popular</span>
-                </div>
+                    <div class="product-info">
+                        <span class="product-category">
+                            @medicine.Category?.Name
+                        </span>
 
-                <div class="product-info">
-                    <span class="product-category">Pain Relief</span>
-                    <h3>Panadol Extra</h3>
+                        <h3>@medicine.Name</h3>
 
-                    <p class="product-description">
-                        Pain relief tablets.
-                    </p>
+                        <p class="product-description">
+                            @medicine.Description
+                        </p>
 
-                    <div class="product-bottom">
-                        <strong class="product-price">EGP 45</strong>
+                        <div class="product-bottom">
+                            <strong class="product-price">
+                                EGP @medicine.Price.ToString("0.00")
+                            </strong>
 
-                        <button type="button"
-                                class="btn btn-primary btn-sm"
-                                data-add-to-cart
-                                data-product-id="MED-001"
-                                data-product-name="Panadol Extra"
-                                data-product-price="45"
-                                data-product-image="">
-                            Add
-                        </button>
+                            <button type="button"
+                                    class="btn btn-primary btn-sm"
+                                    data-add-to-cart
+                                    data-product-id="@medicine.Id"
+                                    data-product-name="@medicine.Name"
+                                    data-product-price="@medicine.Price"
+                                    data-product-image="@medicine.ImageUrl">
+                                Add
+                            </button>
+                        </div>
                     </div>
-                </div>
-            </article>
-
-            <!-- Product 2 -->
-            <article class="product-card"
-                     data-medicine-item
-                     data-category="Vitamins">
-
-                <div class="product-image">
-                    <div class="product-image-placeholder">
-                        <span>MED</span>
-                    </div>
-                </div>
-
-                <div class="product-info">
-                    <span class="product-category">Vitamins</span>
-                    <h3>Vitamin C</h3>
-
-                    <p class="product-description">
-                        Vitamin C tablets.
-                    </p>
-
-                    <div class="product-bottom">
-                        <strong class="product-price">EGP 85</strong>
-
-                        <button type="button"
-                                class="btn btn-primary btn-sm"
-                                data-add-to-cart
-                                data-product-id="MED-002"
-                                data-product-name="Vitamin C"
-                                data-product-price="85"
-                                data-product-image="">
-                            Add
-                        </button>
-                    </div>
-                </div>
-            </article>
-
-            <!-- Product 3 -->
-            <article class="product-card"
-                     data-medicine-item
-                     data-category="Pain Relief">
-
-                <div class="product-image">
-                    <div class="product-image-placeholder">
-                        <span>MED</span>
-                    </div>
-                </div>
-
-                <div class="product-info">
-                    <span class="product-category">Pain Relief</span>
-                    <h3>Brufen 400</h3>
-
-                    <p class="product-description">
-                        Pain relief tablets.
-                    </p>
-
-                    <div class="product-bottom">
-                        <strong class="product-price">EGP 35</strong>
-
-                        <button type="button"
-                                class="btn btn-primary btn-sm"
-                                data-add-to-cart
-                                data-product-id="MED-003"
-                                data-product-name="Brufen 400"
-                                data-product-price="35"
-                                data-product-image="">
-                            Add
-                        </button>
-                    </div>
-                </div>
-            </article>
-
-            <!-- Product 4 -->
-            <article class="product-card"
-                     data-medicine-item
-                     data-category="Allergy">
-
-                <div class="product-image">
-                    <div class="product-image-placeholder">
-                        <span>MED</span>
-                    </div>
-                </div>
-
-                <div class="product-info">
-                    <span class="product-category">Allergy</span>
-                    <h3>Zyrtec</h3>
-
-                    <p class="product-description">
-                        Allergy relief tablets.
-                    </p>
-
-                    <div class="product-bottom">
-                        <strong class="product-price">EGP 60</strong>
-
-                        <button type="button"
-                                class="btn btn-primary btn-sm"
-                                data-add-to-cart
-                                data-product-id="MED-004"
-                                data-product-name="Zyrtec"
-                                data-product-price="60"
-                                data-product-image="">
-                            Add
-                        </button>
-                    </div>
-                </div>
-            </article>
+                </article>
+            }
 
         </div>
     </div>
@@ -314,7 +207,7 @@
             <div class="benefit-card">
                 <span class="benefit-icon">✓</span>
                 <h3>Easy Orders</h3>
-                <p>Order your medicines in a few steps.</p>
+                <p>Order your Medicine in a few steps.</p>
             </div>
 
             <div class="benefit-card">
@@ -339,15 +232,15 @@
 
         <div class="home-cta-content">
             <div>
-                <h2>Need Your Medicines?</h2>
+                <h2>Need Your Medicine?</h2>
                 <p>
                     Browse our products and place your order today.
                 </p>
             </div>
 
-            <a asp-controller="Medicines" asp-action="Index"
+            <a asp-controller="Medicine" asp-action="Index"
                class="btn btn-light">
-                Browse Medicines
+                Browse Medicine
             </a>
         </div>
 

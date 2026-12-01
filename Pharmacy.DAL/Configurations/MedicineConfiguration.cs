@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Pharmacy.BLL.Entities;
-using Pharmacy.BLL.Entities.Pharmacy.BLL.Entities;
+
 
 namespace Pharmacy.DAL.Configurations
 {

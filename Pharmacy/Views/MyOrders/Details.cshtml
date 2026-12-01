@@ -1,0 +1,173 @@
+﻿@model Pharmacy.BLL.Entities.Order
+@using Pharmacy.BLL.Enums
+
+@{
+    ViewData["Title"] = $"Order #{Model.Id}";
+
+    var canCancel = Model.Status == OrderStatus.Pending ||
+                    Model.Status == OrderStatus.Confirmed;
+}
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Order Details</h2>
+            <p class="text-muted mb-0">Order #@Model.Id</p>
+        </div>
+
+        <a asp-controller="MyOrders"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            Back to My Orders
+        </a>
+    </div>
+
+    @if (TempData["OrderMessage"] != null)
+    {
+        <div class="alert alert-info" role="alert">
+            @TempData["OrderMessage"]
+        </div>
+    }
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <small class="text-muted">Order Date</small>
+                    <p class="fw-bold">
+                        @Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                    </p>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-muted">Order Status</small>
+                    <p class="fw-bold">@Model.Status</p>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-muted">Payment Status</small>
+                    <p class="fw-bold">@Model.PaymentStatus</p>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Branch</small>
+                    <p class="fw-bold">@(Model.Branch?.Name ?? "N/A")</p>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Payment Method</small>
+                    <p class="fw-bold">@Model.PaymentMethod</p>
+                </div>
+            </div>
+
+            @if (canCancel)
+            {
+                <hr />
+
+                <form asp-controller="MyOrders"
+                      asp-action="Cancel"
+                      method="post"
+                      onsubmit="return confirm('Are you sure you want to cancel this order?');">
+
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <button type="submit" class="btn btn-danger">
+                        Cancel Order
+                    </button>
+                </form>
+            }
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Delivery Information</h5>
+        </div>
+
+        <div class="card-body">
+            <p>
+                <strong>City:</strong>
+                @Model.DeliveryCity
+            </p>
+
+            <p>
+                <strong>Street:</strong>
+                @Model.DeliveryStreet
+            </p>
+
+            <p class="mb-0">
+                <strong>Building:</strong>
+                @Model.DeliveryBuilding
+            </p>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Notes))
+            {
+                <hr />
+                <p class="mb-0">
+                    <strong>Delivery Notes:</strong>
+                    @Model.Notes
+                </p>
+            }
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Ordered Medicines</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Medicine</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in Model.OrderItems)
+                        {
+                            <tr>
+                                <td>@item.MedicineName</td>
+                                <td>@item.Quantity</td>
+                                <td>@item.UnitPrice.ToString("N2") EGP</td>
+                                <td>
+                                    @((item.Quantity * item.UnitPrice).ToString("N2")) EGP
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="d-flex justify-content-between mb-2">
+                <span>Subtotal</span>
+                <strong>@Model.SubTotal.ToString("N2") EGP</strong>
+            </div>
+
+            <div class="d-flex justify-content-between mb-3">
+                <span>Delivery Fee</span>
+                <strong>@Model.DeliveryFee.ToString("N2") EGP</strong>
+            </div>
+
+            <hr />
+
+            <div class="d-flex justify-content-between">
+                <h5>Total Amount</h5>
+                <h5 class="text-primary">
+                    @Model.TotalAmount.ToString("N2") EGP
+                </h5>
+            </div>
+        </div>
+    </div>
+
+</div>

@@ -1,10 +1,11 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Pharmacy.BLL.Entities;
-using Pharmacy.BLL.Entities.Pharmacy.BLL.Entities;
 
 namespace Pharmacy.DAL.Context
 {
-    public class PharmacyDbContext : DbContext
+    public class PharmacyDbContext : IdentityDbContext<ApplicationUser>
     {
         public DbSet<Category> Categories { get; set; }
         public DbSet<Medicine> Medicines { get; set; }
@@ -18,7 +19,6 @@ namespace Pharmacy.DAL.Context
         public DbSet<OrderItem> OrderItems { get; set; }
         public DbSet<OrderItemBatch> OrderItemBatches { get; set; }
         public DbSet<BranchReview> BranchReviews { get; set; }
-        public DbSet<ApplicationUser> ApplicationUsers { get; set; }
 
         public PharmacyDbContext(DbContextOptions<PharmacyDbContext> options)
             : base(options)
