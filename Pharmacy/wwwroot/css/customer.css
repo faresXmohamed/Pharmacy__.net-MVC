@@ -160,6 +160,16 @@ img {
 }
 
 .header-login {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--customer-text);
+    transition: var(--customer-transition);
+}
+
+.header-login:hover {
+    color: var(--primary-dark);
+}
+.header-logout {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -176,17 +186,17 @@ img {
     transition: all 0.3s ease;
 }
 
-    .header-login:hover {
-        color: #fff;
-        background: #dc3545;
-        border-color: #dc3545;
-        box-shadow: 0 5px 15px rgba(220, 53, 69, 0.2);
-        transform: translateY(-2px);
-    }
+.header-logout:hover {
+    color: #fff;
+    background: #dc3545;
+    border-color: #dc3545;
+    box-shadow: 0 5px 15px rgba(220, 53, 69, 0.2);
+    transform: translateY(-2px);
+}
 
-    .header-login:active {
-        transform: scale(0.96);
-    }
+.header-logout:active {
+    transform: scale(0.96);
+}
 
 .cart-link {
     min-height: 42px;
