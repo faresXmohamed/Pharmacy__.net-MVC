@@ -406,3 +406,11 @@ tbody tr:last-child td {
 [dir="ltr"] {
     direction: ltr;
 }
+
+
+.contanier-order {
+    justify-content: space-between;
+    padding-top: 10px;
+    padding-bottom:10px;
+    
+}
