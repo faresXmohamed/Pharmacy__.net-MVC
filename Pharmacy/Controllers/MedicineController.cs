@@ -305,8 +305,6 @@ namespace Pharmacy.Controllers
                     existingBatch.BatchNumber = batchModel.BatchNumber.Trim();
                     existingBatch.ExpiryDate = batchModel.ExpiryDate!.Value;
                     existingBatch.Quantity = batchModel.Quantity;
-
-                    // ReservedQuantity is intentionally preserved from the database.
                 }
             }
 
@@ -327,18 +325,10 @@ namespace Pharmacy.Controllers
             if (medicine == null)
                 return NotFound();
 
-            try
-            {
-                await _medicineService.DeleteAsync(id);
+            await _medicineService.DeleteAsync(id);
 
-                TempData["SuccessMessage"] =
-                    "Medicine deleted successfully.";
-            }
-            catch (DbUpdateException)
-            {
-                TempData["ErrorMessage"] =
-                    "Cannot delete this medicine because it is associated with inventory or orders.";
-            }
+            TempData["SuccessMessage"] =
+                "Medicine deactivated successfully.";
 
             return RedirectToAction("Medicines", "Admin");
         }

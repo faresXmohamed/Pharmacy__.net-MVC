@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Pharmacy.BLL.Entities;
 using Pharmacy.BLL.Enums;
 using Pharmacy.BLL.Interfaces;
+using Pharmacy.BLL.DTOs;
 using Pharmacy.DAL.Context;
 
 namespace Pharmacy.DAL.Repositories
@@ -27,6 +28,42 @@ namespace Pharmacy.DAL.Repositories
             return await _context.Orders
                 .Where(o => o.PaymentStatus == PaymentStatus.Paid)
                 .SumAsync(o => (decimal?)o.TotalAmount) ?? 0m;
+        }
+
+        public async Task<decimal> GetSalesByPeriodAsync(
+            DateTime startDate,
+            DateTime endDate)
+        {
+            return await _context.Orders
+                .Where(o =>
+                    o.PaymentStatus == PaymentStatus.Paid &&
+                    o.CreatedAt >= startDate &&
+                    o.CreatedAt < endDate)
+                .SumAsync(o => (decimal?)o.TotalAmount) ?? 0m;
+        }
+
+        public async Task<List<BranchSalesDto>> GetBranchSalesByPeriodAsync(
+            DateTime startDate,
+            DateTime endDate)
+        {
+            return await _context.Orders
+                .Where(o =>
+                    o.PaymentStatus == PaymentStatus.Paid &&
+                    o.CreatedAt >= startDate &&
+                    o.CreatedAt < endDate)
+                .GroupBy(o => new
+                {
+                    o.BranchId,
+                    BranchName = o.Branch.Name
+                })
+                .Select(g => new BranchSalesDto
+                {
+                    BranchId = g.Key.BranchId,
+                    BranchName = g.Key.BranchName,
+                    TotalSales = g.Sum(o => o.TotalAmount)
+                })
+                .OrderByDescending(b => b.TotalSales)
+                .ToListAsync();
         }
 
         public async Task<List<Order>> GetRecentOrdersAsync(int count)
@@ -248,12 +285,25 @@ namespace Pharmacy.DAL.Repositories
             if (order == null)
                 return false;
 
+            if (order.Status == OrderStatus.Cancelled)
+                return false;
+
+            if (order.Status == OrderStatus.Delivered)
+            {
+                if (status != OrderStatus.Delivered)
+                    return false;
+
+                if (order.PaymentStatus != PaymentStatus.Paid)
+                {
+                    order.PaymentStatus = PaymentStatus.Paid;
+                    await _context.SaveChangesAsync();
+                }
+
+                return true;
+            }
+
             if (order.Status == status)
                 return true;
-
-            if (order.Status == OrderStatus.Cancelled ||
-                order.Status == OrderStatus.Delivered)
-                return false;
 
             if (status == OrderStatus.Cancelled)
             {
@@ -289,6 +339,8 @@ namespace Pharmacy.DAL.Repositories
                         batch.ReservedQuantity -= allocation.Quantity;
                     }
                 }
+
+                order.PaymentStatus = PaymentStatus.Paid;
             }
 
             order.Status = status;

@@ -1,6 +1,6 @@
-﻿
-using Pharmacy.BLL.Entities;
+﻿using Pharmacy.BLL.Entities;
 using Pharmacy.BLL.Enums;
+using Pharmacy.BLL.DTOs;
 
 namespace Pharmacy.BLL.Interfaces
 {
@@ -9,6 +9,14 @@ namespace Pharmacy.BLL.Interfaces
         Task<int> GetTotalOrdersAsync();
 
         Task<decimal> GetTotalSalesAsync();
+
+        Task<decimal> GetSalesByPeriodAsync(
+            DateTime startDate,
+            DateTime endDate);
+
+        Task<List<BranchSalesDto>> GetBranchSalesByPeriodAsync(
+            DateTime startDate,
+            DateTime endDate);
 
         Task<List<Order>> GetRecentOrdersAsync(int count);
 

@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.EntityFrameworkCore;
 using Pharmacy.BLL.Entities;
 using Pharmacy.BLL.Interfaces;
 using Pharmacy.DAL.Context;
@@ -55,21 +56,12 @@ namespace Pharmacy.DAL.Repositories
         public async Task DeleteAsync(int id)
         {
             var medicine = await _context.Medicines
-                .Include(m => m.BranchInventories)
-                    .ThenInclude(bi => bi.Batches)
                 .FirstOrDefaultAsync(m => m.Id == id);
 
             if (medicine == null)
                 return;
 
-            foreach (var inventory in medicine.BranchInventories)
-            {
-                _context.MedicineBatches.RemoveRange(inventory.Batches);
-            }
-
-            _context.BranchInventories.RemoveRange(medicine.BranchInventories);
-
-            _context.Medicines.Remove(medicine);
+            medicine.IsActive = false;
         }
     }
 }

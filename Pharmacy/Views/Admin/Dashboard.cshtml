@@ -14,9 +14,22 @@
     int totalMedicines = ViewBag.TotalMedicines ?? 0;
     int activeBranches = ViewBag.ActiveBranches ?? 0;
     int totalOrders = ViewBag.TotalOrders ?? 0;
-    decimal totalSales = ViewBag.TotalSales ?? 0m;
 
-    var recentOrders = ViewBag.RecentOrders as List<Order> ?? new List<Order>();
+    decimal totalSales = ViewBag.TotalSales ?? 0m;
+    decimal todaySales = ViewBag.TodaySales ?? 0m;
+    decimal monthSales = ViewBag.MonthSales ?? 0m;
+    decimal yearSales = ViewBag.YearSales ?? 0m;
+
+    var recentOrders = ViewBag.RecentOrders as List<Order>
+        ?? new List<Order>();
+
+    var lowStockMedicines =
+        ViewBag.LowStockMedicines as List<LowStockMedicineViewModel>
+        ?? new List<LowStockMedicineViewModel>();
+
+    var dailyBranchSales = ViewBag.DailyBranchSales;
+    var monthlyBranchSales = ViewBag.MonthlyBranchSales;
+    var yearlyBranchSales = ViewBag.YearlyBranchSales;
 }
 
 <section class="page-header">
@@ -42,7 +55,7 @@
             @totalSales.ToString("N2") EGP
         </h3>
 
-        <p class="stat-description">Paid orders</p>
+        <p class="stat-description">All paid orders</p>
     </article>
 
     <article class="stat-card">
@@ -103,6 +116,185 @@
         <p class="stat-description">Manage categories →</p>
     </a>
 
+</section>
+
+<!-- Sales Overview -->
+<section class="dashboard-section">
+    <div class="dashboard-section-header">
+        <div>
+            <h3 class="dashboard-section-title">Sales Overview</h3>
+            <p>Sales performance by period</p>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+
+        <article class="stat-card">
+            <div class="stat-card-top">
+                <span class="stat-label">Today's Sales</span>
+                <span class="stat-icon green">↗</span>
+            </div>
+
+            <h3 class="stat-value">
+                @todaySales.ToString("N2") EGP
+            </h3>
+
+            <p class="stat-description">Paid orders created today</p>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-card-top">
+                <span class="stat-label">This Month</span>
+                <span class="stat-icon blue">▦</span>
+            </div>
+
+            <h3 class="stat-value">
+                @monthSales.ToString("N2") EGP
+            </h3>
+
+            <p class="stat-description">Paid orders this month</p>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-card-top">
+                <span class="stat-label">This Year</span>
+                <span class="stat-icon orange">▤</span>
+            </div>
+
+            <h3 class="stat-value">
+                @yearSales.ToString("N2") EGP
+            </h3>
+
+            <p class="stat-description">Paid orders this year</p>
+        </article>
+
+    </div>
+</section>
+
+<!-- Daily Branch Sales -->
+<section class="dashboard-section">
+    <div class="dashboard-section-header">
+        <div>
+            <h3 class="dashboard-section-title">Daily Branch Sales</h3>
+            <p>Sales for each branch today</p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Branch</th>
+                    <th>Sales</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (dailyBranchSales != null && dailyBranchSales.Count > 0)
+                {
+                    foreach (var branch in dailyBranchSales)
+                    {
+                        <tr>
+                            <td>@branch.BranchName</td>
+                            <td>@(((decimal)branch.TotalSales).ToString("N2")) EGP</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="2" class="text-center">
+                            No branch sales found today.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Monthly Branch Sales -->
+<section class="dashboard-section">
+    <div class="dashboard-section-header">
+        <div>
+            <h3 class="dashboard-section-title">Monthly Branch Sales</h3>
+            <p>Sales for each branch this month</p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Branch</th>
+                    <th>Sales</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (monthlyBranchSales != null && monthlyBranchSales.Count > 0)
+                {
+                    foreach (var branch in monthlyBranchSales)
+                    {
+                        <tr>
+                            <td>@branch.BranchName</td>
+                            <td>@(((decimal)branch.TotalSales).ToString("N2")) EGP</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="2" class="text-center">
+                            No branch sales found this month.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Yearly Branch Sales -->
+<section class="dashboard-section">
+    <div class="dashboard-section-header">
+        <div>
+            <h3 class="dashboard-section-title">Yearly Branch Sales</h3>
+            <p>Sales for each branch this year</p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Branch</th>
+                    <th>Sales</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (yearlyBranchSales != null && yearlyBranchSales.Count > 0)
+                {
+                    foreach (var branch in yearlyBranchSales)
+                    {
+                        <tr>
+                            <td>@branch.BranchName</td>
+                            <td>@(((decimal)branch.TotalSales).ToString("N2")) EGP</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="2" class="text-center">
+                            No branch sales found this year.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 </section>
 
 <section class="dashboard-grid">
@@ -192,13 +384,6 @@
             </a>
         </div>
 
-
-        @{
-            var lowStockMedicines =
-            ViewBag.LowStockMedicines as List<LowStockMedicineViewModel>
-            ?? new List<LowStockMedicineViewModel>();
-        }
-
         <div class="low-stock-list" id="lowStockList">
 
             @if (lowStockMedicines.Any())
@@ -208,8 +393,10 @@
                     <div class="low-stock-item">
                         <div class="medicine-info">
                             <div class="medicine-placeholder">
-                                @medicine.Name.Substring(0, 1).ToUpper()
-                            </div>
+                                @(string.IsNullOrWhiteSpace(medicine.Name)
+                                                        ? "?"
+                                                        : medicine.Name.Substring(0, 1).ToUpper())
+                    </div>
 
                             <div>
                                 <strong>@medicine.Name</strong>
@@ -220,7 +407,7 @@
                         <div class="stock-info">
                             <strong>@medicine.AvailableQuantity</strong>
 
-                            @if (medicine.IsOutOfStock)
+                    @if (medicine.IsOutOfStock)
                             {
                                 <span class="badge badge-danger">Out of Stock</span>
                             }

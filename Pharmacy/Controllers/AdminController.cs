@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Pharmacy.BLL.Entities;
 using Pharmacy.BLL.Enums;
@@ -27,6 +28,31 @@ namespace Pharmacy.Controllers
             _orderService = orderService;
         }
 
+        private static TimeZoneInfo GetEgyptTimeZone()
+        {
+            try
+            {
+                return TimeZoneInfo.FindSystemTimeZoneById(
+                    "Egypt Standard Time");
+            }
+            catch (TimeZoneNotFoundException)
+            {
+                return TimeZoneInfo.FindSystemTimeZoneById(
+                    "Africa/Cairo");
+            }
+        }
+
+        private static DateTime ConvertEgyptTimeToUtc(DateTime egyptTime)
+        {
+            var timeZone = GetEgyptTimeZone();
+
+            return TimeZoneInfo.ConvertTimeToUtc(
+                DateTime.SpecifyKind(
+                    egyptTime,
+                    DateTimeKind.Unspecified),
+                timeZone);
+        }
+
         public async Task<IActionResult> Dashboard()
         {
             var medicines = await _medicineService.GetAllAsync();
@@ -37,6 +63,105 @@ namespace Pharmacy.Controllers
             var totalSales = await _orderService.GetTotalSalesAsync();
             var recentOrders = await _orderService.GetRecentOrdersAsync(5);
 
+            var egyptTimeZone = GetEgyptTimeZone();
+
+            var egyptNow = TimeZoneInfo.ConvertTimeFromUtc(
+                DateTime.UtcNow,
+                egyptTimeZone);
+
+            var todayStart = egyptNow.Date;
+            var tomorrowStart = todayStart.AddDays(1);
+
+            var monthStart = new DateTime(
+                egyptNow.Year,
+                egyptNow.Month,
+                1);
+
+            var nextMonthStart = monthStart.AddMonths(1);
+
+            var yearStart = new DateTime(
+                egyptNow.Year,
+                1,
+                1);
+
+            var nextYearStart = yearStart.AddYears(1);
+
+            var todayStartUtc = ConvertEgyptTimeToUtc(todayStart);
+            var tomorrowStartUtc = ConvertEgyptTimeToUtc(tomorrowStart);
+
+            var monthStartUtc = ConvertEgyptTimeToUtc(monthStart);
+            var nextMonthStartUtc = ConvertEgyptTimeToUtc(nextMonthStart);
+
+            var yearStartUtc = ConvertEgyptTimeToUtc(yearStart);
+            var nextYearStartUtc = ConvertEgyptTimeToUtc(nextYearStart);
+
+            // Sales totals
+            var todaySales = await _orderService.GetSalesByPeriodAsync(
+                todayStartUtc,
+                tomorrowStartUtc);
+
+            var monthSales = await _orderService.GetSalesByPeriodAsync(
+                monthStartUtc,
+                nextMonthStartUtc);
+
+            var yearSales = await _orderService.GetSalesByPeriodAsync(
+                yearStartUtc,
+                nextYearStartUtc);
+
+            // Sales by branch
+            var dailyBranchSales =
+                await _orderService.GetBranchSalesByPeriodAsync(
+                    todayStartUtc,
+                    tomorrowStartUtc);
+
+            var monthlyBranchSales =
+                await _orderService.GetBranchSalesByPeriodAsync(
+                    monthStartUtc,
+                    nextMonthStartUtc);
+
+            var yearlyBranchSales =
+                await _orderService.GetBranchSalesByPeriodAsync(
+                    yearStartUtc,
+                    nextYearStartUtc);
+
+            // Include branches with zero sales
+            var dailyBranchSalesComplete = branches
+                .Select(branch => new
+                {
+                    BranchId = branch.Id,
+                    BranchName = branch.Name,
+                    TotalSales = dailyBranchSales
+                        .FirstOrDefault(s => s.BranchId == branch.Id)
+                        ?.TotalSales ?? 0m
+                })
+                .OrderByDescending(branch => branch.TotalSales)
+                .ToList();
+
+            var monthlyBranchSalesComplete = branches
+                .Select(branch => new
+                {
+                    BranchId = branch.Id,
+                    BranchName = branch.Name,
+                    TotalSales = monthlyBranchSales
+                        .FirstOrDefault(s => s.BranchId == branch.Id)
+                        ?.TotalSales ?? 0m
+                })
+                .OrderByDescending(branch => branch.TotalSales)
+                .ToList();
+
+            var yearlyBranchSalesComplete = branches
+                .Select(branch => new
+                {
+                    BranchId = branch.Id,
+                    BranchName = branch.Name,
+                    TotalSales = yearlyBranchSales
+                        .FirstOrDefault(s => s.BranchId == branch.Id)
+                        ?.TotalSales ?? 0m
+                })
+                .OrderByDescending(branch => branch.TotalSales)
+                .ToList();
+
+            // Low stock medicines
             var lowStockMedicines = medicines
                 .Where(medicine => medicine.IsActive)
                 .Select(medicine => new LowStockMedicineViewModel
@@ -56,7 +181,8 @@ namespace Pharmacy.Controllers
 
             foreach (var medicine in lowStockMedicines)
             {
-                medicine.IsOutOfStock = medicine.AvailableQuantity == 0;
+                medicine.IsOutOfStock =
+                    medicine.AvailableQuantity == 0;
             }
 
             ViewBag.TotalMedicines = medicines.Count();
@@ -65,6 +191,15 @@ namespace Pharmacy.Controllers
 
             ViewBag.TotalOrders = totalOrders;
             ViewBag.TotalSales = totalSales;
+
+            ViewBag.TodaySales = todaySales;
+            ViewBag.MonthSales = monthSales;
+            ViewBag.YearSales = yearSales;
+
+            ViewBag.DailyBranchSales = dailyBranchSalesComplete;
+            ViewBag.MonthlyBranchSales = monthlyBranchSalesComplete;
+            ViewBag.YearlyBranchSales = yearlyBranchSalesComplete;
+
             ViewBag.RecentOrders = recentOrders;
             ViewBag.LowStockMedicines = lowStockMedicines;
 
@@ -330,6 +465,7 @@ namespace Pharmacy.Controllers
 
             return View(orders);
         }
+
         [HttpGet]
         public async Task<IActionResult> GetOrderDetails(int id)
         {
@@ -377,9 +513,12 @@ namespace Pharmacy.Controllers
                 }
             });
         }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> UpdateOrderStatus(int id, OrderStatus status)
+        public async Task<IActionResult> UpdateOrderStatus(
+            int id,
+            OrderStatus status)
         {
             if (!Enum.IsDefined(typeof(OrderStatus), status))
             {
@@ -390,7 +529,9 @@ namespace Pharmacy.Controllers
                 });
             }
 
-            var updated = await _orderService.UpdateOrderStatusAsync(id, status);
+            var updated = await _orderService.UpdateOrderStatusAsync(
+                id,
+                status);
 
             if (!updated)
             {
