@@ -1,0 +1,191 @@
+﻿@model Pharmacy.ViewModels.CartViewModel
+
+@{
+    ViewData["Title"] = "Shopping Cart";
+    var isEmpty = Model.Items == null || !Model.Items.Any();
+}
+
+<main>
+
+    <section class="customer-page-banner">
+        <div class="container">
+            <div class="breadcrumb">
+                <a asp-controller="Home" asp-action="Index">Home</a>
+                <span>/</span>
+                <span>Shopping Cart</span>
+            </div>
+
+            <h1>Shopping Cart</h1>
+            <p>Review your selected medicines before checkout.</p>
+        </div>
+    </section>
+
+    <section class="cart-page-section">
+        <div class="container">
+
+            <div class="cart-layout">
+
+                <div class="cart-main">
+
+                    <div class="cart-section-header">
+                        <div>
+                            <h2>Your Items</h2>
+                            <p>Review and update your cart.</p>
+                        </div>
+
+                        <a asp-controller="Medicine"
+                           asp-action="Index"
+                           class="text-link">
+                            Continue Shopping
+                        </a>
+                    </div>
+
+                    <div class="cart-items" data-cart-items data-server-cart>
+
+                        @if (!isEmpty)
+                        {
+                            @foreach (var item in Model.Items)
+                            {
+                                <article class="cart-item"
+                                         data-cart-item
+                                         data-product-id="@item.MedicineId">
+
+                                    <div class="cart-item-image">
+                                        @if (!string.IsNullOrEmpty(item.Medicine.ImageUrl))
+                                        {
+                                            <img src="@item.Medicine.ImageUrl"
+                                                 alt="@item.Medicine.Name" />
+                                        }
+                                        else
+                                        {
+                                            <span>MED</span>
+                                        }
+                                    </div>
+
+                                    <div class="cart-item-info">
+                                        <h3>@item.Medicine.Name</h3>
+
+                                        <p>
+                                            EGP @item.Medicine.Price.ToString("0.00") each
+                                        </p>
+
+                                        <strong class="cart-item-price">
+                                            EGP @((item.Medicine.Price * item.Quantity).ToString("0.00"))
+                                        </strong>
+                                    </div>
+
+                                    <div class="cart-item-actions">
+                                        <div class="quantity-control">
+                                            <button type="button"
+                                                    data-cart-action="decrease"
+                                                    data-product-id="@item.MedicineId">
+                                                −
+                                            </button>
+
+                                            <span>@item.Quantity</span>
+
+                                            <button type="button"
+                                                    data-cart-action="increase"
+                                                    data-product-id="@item.MedicineId">
+                                                +
+                                            </button>
+                                        </div>
+
+                                        <button type="button"
+                                                class="remove-item"
+                                                data-cart-action="remove"
+                                                data-product-id="@item.MedicineId">
+                                            Remove
+                                        </button>
+                                    </div>
+
+                                </article>
+                            }
+                        }
+
+                    </div>
+
+                    <div class="empty-state" data-cart-empty
+                         hidden="@(!isEmpty ? "hidden" : null)">
+
+                        <div class="empty-state-icon">🛒</div>
+
+                        <h3>Your Cart Is Empty</h3>
+
+                        <p>
+                            You haven't added any medicines yet.
+                            Start shopping to add products.
+                        </p>
+
+                        <a asp-controller="Medicine"
+                           asp-action="Index"
+                           class="btn btn-primary">
+                            Browse Medicines
+                        </a>
+                    </div>
+
+                </div>
+
+                <aside class="cart-summary">
+
+                    <div class="summary-card">
+
+                        <h2>Order Summary</h2>
+
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <strong data-cart-subtotal>
+                                EGP @Model.Subtotal.ToString("0.00")
+                            </strong>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Delivery Fee</span>
+                            <strong data-cart-delivery>
+                                EGP @Model.DeliveryFee.ToString("0.00")
+                            </strong>
+                        </div>
+
+                        <div class="summary-divider"></div>
+
+                        <div class="summary-row summary-total">
+                            <span>Total</span>
+                            <strong data-cart-total>
+                                EGP @Model.Total.ToString("0.00")
+                            </strong>
+                        </div>
+
+                        <a asp-controller="Checkout"
+                           asp-action="Index"
+                           class="btn btn-primary btn-block"
+                           data-checkout-link
+                           style="@(isEmpty ? "pointer-events:none;opacity:0.5;" : "")">
+                            Proceed to Checkout
+                        </a>
+
+                        <p class="summary-note">
+                            Delivery fees may vary by branch and address.
+                        </p>
+
+                    </div>
+
+                    <div class="payment-info-card">
+                        <h3>Payment Method</h3>
+
+                        <div class="payment-info-item">
+                            <span>✓</span>
+
+                            <div>
+                                <strong>Cash on Delivery</strong>
+                                <p>Pay when your order arrives.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </aside>
+
+            </div>
+        </div>
+    </section>
+
+</main>

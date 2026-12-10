@@ -1,0 +1,425 @@
+﻿@model List<Pharmacy.ViewModels.MedicineViewModel>
+
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Medicines";
+    ViewData["Subtitle"] = "Manage medicines and stock";
+    ViewData["Page"] = "medicines";
+    ViewData["ActivePage"] = "Medicines";
+
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var totalMedicines = Model.Count;
+
+    var availableMedicines = Model.Count(m =>
+        m.BranchInventories
+            .SelectMany(i => i.Batches)
+            .Sum(b => b.Quantity - b.ReservedQuantity) > 0);
+
+    var lowStockMedicines = Model.Count(m =>
+    {
+        var quantity = m.BranchInventories
+            .SelectMany(i => i.Batches)
+            .Sum(b => b.Quantity - b.ReservedQuantity);
+
+        return quantity > 0 && quantity <= 10;
+    });
+
+    var outOfStockMedicines = Model.Count(m =>
+        m.BranchInventories
+            .SelectMany(i => i.Batches)
+            .Sum(b => b.Quantity - b.ReservedQuantity) <= 0);
+}
+
+<section class="page-header">
+    <div class="page-heading">
+        <h2>Medicine Management</h2>
+        <p>Manage products, prices, and branch inventory.</p>
+    </div>
+
+    <div class="page-actions">
+        <button type="button"
+                class="btn btn-primary"
+                data-modal-open="addMedicineModal">
+            + Add New Medicine
+        </button>
+    </div>
+</section>
+
+<section class="stats-grid">
+    <article class="stat-card">
+        <div class="stat-card-top">
+            <span class="stat-label">Total Medicines</span>
+            <span class="stat-icon blue">▤</span>
+        </div>
+        <h3 class="stat-value">@totalMedicines</h3>
+        <p class="stat-description">Total records</p>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-card-top">
+            <span class="stat-label">Available Items</span>
+            <span class="stat-icon green">✓</span>
+        </div>
+        <h3 class="stat-value">@availableMedicines</h3>
+        <p class="stat-description">In stock</p>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-card-top">
+            <span class="stat-label">Low Stock</span>
+            <span class="stat-icon orange">!</span>
+        </div>
+        <h3 class="stat-value">@lowStockMedicines</h3>
+        <p class="stat-description">Need restocking</p>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-card-top">
+            <span class="stat-label">Out of Stock</span>
+            <span class="stat-icon red">×</span>
+        </div>
+        <h3 class="stat-value">@outOfStockMedicines</h3>
+        <p class="stat-description">Unavailable items</p>
+    </article>
+</section>
+
+<section class="dashboard-section">
+    <div class="dashboard-section-header">
+        <div>
+            <h3 class="dashboard-section-title">All Medicines</h3>
+            <p>View and manage your medicine catalog</p>
+        </div>
+
+        <span class="badge badge-info" id="medicinesTotalBadge">
+            @totalMedicines Medicines
+        </span>
+    </div>
+
+    <div class="table-toolbar">
+        <div class="table-search">
+            <span>⌕</span>
+            <input type="search"
+                   id="medicineSearch"
+                   name="search"
+                   placeholder="Search by name or ID..."
+                   aria-label="Search medicines"
+                   data-table-search="#medicinesTable">
+        </div>
+
+        <div class="toolbar-filters">
+            <select class="form-control"
+                    id="medicineBranchFilter"
+                    name="branchFilter"
+                    aria-label="Filter by branch"
+                    data-table-filter
+                    data-table-target="#medicinesTable"
+                    data-filter-column="5">
+
+                <option value="">All Branches</option>
+
+                @foreach (var branch in ViewBag.Branches)
+                {
+                    <option value="@branch.Name">@branch.Name</option>
+                }
+            </select>
+
+            <select class="form-control"
+                    id="medicineStockFilter"
+                    name="stockFilter"
+                    aria-label="Filter by stock status"
+                    data-table-filter
+                    data-table-target="#medicinesTable"
+                    data-filter-column="6">
+
+                <option value="">All Stock Status</option>
+                <option value="Available">Available</option>
+                <option value="Low Stock">Low Stock</option>
+                <option value="Out of Stock">Out of Stock</option>
+            </select>
+
+            <button type="button"
+                    class="btn btn-outline btn-sm"
+                    data-clear-filters>
+                Clear
+            </button>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="admin-table" id="medicinesTable">
+            <thead>
+                <tr>
+                    <th>Medicine ID</th>
+                    <th>Image</th>
+                    <th>Medicine Name</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Branches</th>
+                    <th>Available Quantity</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="medicinesTableBody">
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="text-center">
+                            No medicines found.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var medicine in Model)
+                    {
+                        var availableQuantity = medicine.BranchInventories
+                        .SelectMany(i => i.Batches)
+                        .Sum(b => b.Quantity - b.ReservedQuantity);
+
+                        var branchNames = medicine.BranchInventories
+                        .Select(i => i.BranchName)
+                        .Where(name => !string.IsNullOrWhiteSpace(name))
+                        .Distinct()
+                        .ToList();
+
+                        var stockStatus = availableQuantity <= 0
+                        ? "Out of Stock"
+                        : availableQuantity <= 10
+                        ? "Low Stock"
+                        : "Available";
+
+                        <tr>
+                            <td>#@medicine.Id</td>
+
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(medicine.ImageUrl))
+                                {
+                                    <img src="@medicine.ImageUrl"
+                                         alt="@medicine.Name"
+                                         style="width:55px;height:55px;object-fit:contain;border-radius:8px;" />
+                                }
+                                else
+                                {
+                                    <span>No image</span>
+                                }
+                            </td>
+
+                            <td>@medicine.Name</td>
+
+                            <td>@medicine.CategoryName</td>
+
+                            <td>EGP @medicine.Price.ToString("0.00")</td>
+
+                            <td>
+                                @if (branchNames.Any())
+                                {
+                                    @string.Join(", ", branchNames)
+                                }
+                                else
+                                {
+                                    <span>Not assigned</span>
+                                }
+                            </td>
+
+                            <td data-stock-status="@stockStatus">
+                                @availableQuantity
+                                <small>(@stockStatus)</small>
+                            </td>
+
+                            <td>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-primary"
+                                        data-medicine-edit
+                                        data-id="@medicine.Id"
+                                        data-name="@medicine.Name"
+                                        data-category="@medicine.CategoryId"
+                                        data-price="@medicine.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                        data-description="@medicine.Description"
+                                        data-active="@medicine.IsActive.ToString().ToLowerInvariant()"
+                                        data-barcode="@medicine.Barcode"
+                                        data-dosage="@medicine.DosageForm"
+                                        data-prescription="@medicine.RequiresPrescription.ToString().ToLowerInvariant()"
+                                        data-inventories="@JsonSerializer.Serialize(medicine.BranchInventories)">
+                                    Edit
+                                </button>
+
+                                <button type="button"
+                                        class="btn btn-sm btn-danger"
+                                        data-medicine-delete="@medicine.Id">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-footer">
+        <span data-table-count="medicinesTable">
+            Showing @totalMedicines medicines
+        </span>
+    </div>
+</section>
+
+<footer class="admin-footer">
+    <p>PharmaCare Management System</p>
+    <span>Version 1.0</span>
+</footer>
+
+<div class="modal" id="addMedicineModal">
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <div>
+                <h3 id="medicineModalTitle">Add New Medicine</h3>
+                <p id="medicineModalDescription">
+                    Enter the medicine details below.
+                </p>
+            </div>
+
+            <button type="button"
+                    class="modal-close"
+                    data-modal-close
+                    aria-label="Close modal">
+                ×
+            </button>
+        </div>
+
+        <form asp-controller="Medicine"
+              asp-action="CreateFromAdmin"
+              method="post"
+              enctype="multipart/form-data"
+              id="addMedicineForm"
+              data-form-purpose="create-medicine">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" id="medicineId" name="Id" />
+
+            <input type="hidden"
+                   id="medicineFormMode"
+                   name="FormMode"
+                   value="Create" />
+
+            <input type="hidden"
+                   id="medicineIsActive"
+                   name="IsActive"
+                   value="true" />
+
+            <input type="hidden"
+                   id="medicineBarcode"
+                   name="Barcode" />
+
+            <input type="hidden"
+                   id="medicineDosageForm"
+                   name="DosageForm" />
+
+            <input type="hidden"
+                   id="medicineRequiresPrescription"
+                   name="RequiresPrescription"
+                   value="false" />
+
+            <div class="form-group">
+                <label for="medicineName">Medicine Name</label>
+                <input type="text"
+                       id="medicineName"
+                       name="Name"
+                       class="form-control"
+                       placeholder="Enter medicine name"
+                       maxlength="200"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="medicineCategory">Category</label>
+                <select id="medicineCategory"
+                        name="CategoryId"
+                        class="form-control"
+                        required>
+                    <option value="">Select category</option>
+
+                    @foreach (var category in ViewBag.Categories)
+                    {
+                        <option value="@category.Id">
+                            @category.Name
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="medicinePrice">Price (EGP)</label>
+                <input type="number"
+                       id="medicinePrice"
+                       name="Price"
+                       class="form-control"
+                       placeholder="Enter price"
+                       min="0.01"
+                       step="0.01"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="medicineImage">Medicine Image</label>
+                <input type="file"
+                       id="medicineImage"
+                       name="ImageFile"
+                       class="form-control"
+                       accept="image/jpeg,image/png,image/webp">
+            </div>
+
+            <div class="dashboard-section">
+                <h4>Branch Inventory</h4>
+                <p>Manage branches and their medicine batches.</p>
+
+                <div id="medicineInventoriesContainer">
+                    <p class="text-center">
+                        Branch inventory controls will be loaded here.
+                    </p>
+                </div>
+
+                <select id="medicineBranchOptionsSource" hidden>
+                    @foreach (var branch in ViewBag.Branches)
+                    {
+                        <option value="@branch.Id">@branch.Name</option>
+                    }
+                </select>
+
+                <button type="button"
+                        class="btn btn-outline btn-sm"
+                        id="addMedicineBranchButton">
+                    + Add Branch
+                </button>
+            </div>
+
+            <div class="form-group">
+                <label for="medicineDescription">Description</label>
+                <textarea id="medicineDescription"
+                          name="Description"
+                          class="form-control"
+                          rows="3"
+                          maxlength="1000"
+                          placeholder="Enter medicine description"></textarea>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-outline"
+                        data-modal-close>
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        class="btn btn-primary"
+                        id="medicineSubmitButton">
+                    Save Medicine
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

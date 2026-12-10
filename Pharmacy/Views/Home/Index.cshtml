@@ -1,0 +1,248 @@
+﻿@model Pharmacy.ViewModels.HomeViewModel
+
+@{
+    ViewData["Title"] = "Home";
+}
+
+<!-- Hero -->
+<section class="hero-section">
+    <div class="container">
+        <div class="hero-content">
+
+            <div class="hero-text">
+                <span class="hero-label">
+                    YOUR HEALTH, OUR PRIORITY
+                </span>
+
+                <h1>
+                    Your Health Starts
+                    <span>With Us</span>
+                </h1>
+
+                <p>
+                    Find the Medicine you need and order them
+                    online with ease. Your health is our priority.
+                </p>
+
+                <div class="hero-actions">
+                    <a asp-controller="Medicine" asp-action="Index"
+                       class="btn btn-primary">
+                        Shop Medicine
+                    </a>
+
+                    <a href="#categories" class="btn btn-outline">
+                        Explore Categories
+                    </a>
+                </div>
+            </div>
+
+            <div class="hero-visual">
+                <div class="hero-image-placeholder">
+                    <div class="hero-cross">+</div>
+                    <span>PharmaCare</span>
+                    <p>Your Health Partner</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- Search -->
+<section class="home-search-section">
+    <div class="container">
+        <div class="home-search-box">
+
+            <div class="search-heading">
+                <h2>Find Your Medicine</h2>
+                <p>Search by medicine name or product.</p>
+            </div>
+
+            <form class="medicine-search-form"
+                  asp-controller="Medicine"
+                  asp-action="Index"
+                  method="get">
+
+                <span class="search-icon">⌕</span>
+
+                <input type="search"
+                       name="search"
+                       placeholder="Search for Medicine..."
+                       aria-label="Search Medicine">
+
+                <button type="submit" class="btn btn-primary">
+                    Search
+                </button>
+            </form>
+
+        </div>
+    </div>
+</section>
+
+<!-- Categories -->
+<section class="categories-section" id="categories">
+    <div class="container">
+
+        <div class="section-header">
+            <div>
+                <span class="section-eyebrow">EXPLORE</span>
+                <h2>Shop By Category</h2>
+                <p>Find what you need with ease.</p>
+            </div>
+
+            <a asp-controller="Medicine" asp-action="Index"
+               class="text-link">
+                View All
+            </a>
+        </div>
+
+        <div class="categories-grid">
+
+            @foreach (var category in Model.Categories)
+            {
+                <a asp-controller="Medicine"
+                   asp-action="Index"
+                   asp-route-category="@category.Id"
+                   class="category-card">
+
+                    <span class="category-icon">✚</span>
+
+                    <h3>@category.Name</h3>
+
+                    <p>@category.Description</p>
+                </a>
+            }
+
+        </div>
+    </div>
+</section>
+
+<!-- Featured Medicine -->
+<section class="featured-section">
+    <div class="container">
+
+        <div class="section-header">
+            <div>
+                <span class="section-eyebrow">OUR PRODUCTS</span>
+                <h2>Featured Medicine</h2>
+                <p>Browse some of our listed products.</p>
+            </div>
+
+            <a asp-controller="Medicine" asp-action="Index"
+               class="text-link">
+                View All Medicine
+            </a>
+        </div>
+
+        <div class="products-grid">
+
+            @foreach (var medicine in Model.Medicines.Take(4))
+            {
+                <article class="product-card"
+                         data-medicine-item
+                         data-category="@medicine.Category?.Name">
+
+                    <div class="product-image">
+                        @if (!string.IsNullOrEmpty(medicine.ImageUrl))
+                        {
+                            <img src="@medicine.ImageUrl"
+                                 alt="@medicine.Name" />
+                        }
+                        else
+                        {
+                            <div class="product-image-placeholder">
+                                <span>MED</span>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="product-info">
+                        <span class="product-category">
+                            @medicine.Category?.Name
+                        </span>
+
+                        <h3>@medicine.Name</h3>
+
+                        <p class="product-description">
+                            @medicine.Description
+                        </p>
+
+                        <div class="product-bottom">
+                            <strong class="product-price">
+                                EGP @medicine.Price.ToString("0.00")
+                            </strong>
+
+                            <button type="button"
+                                    class="btn btn-primary btn-sm"
+                                    data-add-to-cart
+                                    data-product-id="@medicine.Id"
+                                    data-product-name="@medicine.Name"
+                                    data-product-price="@medicine.Price"
+                                    data-product-image="@medicine.ImageUrl">
+                                Add
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            }
+
+        </div>
+    </div>
+</section>
+
+<!-- Why Choose Us -->
+<section class="benefits-section">
+    <div class="container">
+
+        <div class="section-header">
+            <div>
+                <span class="section-eyebrow">WHY PHARMACARE</span>
+                <h2>Why Choose Us?</h2>
+                <p>Simple and clear service for your needs.</p>
+            </div>
+        </div>
+
+        <div class="benefits-grid">
+
+            <div class="benefit-card">
+                <span class="benefit-icon">✓</span>
+                <h3>Easy Orders</h3>
+                <p>Order your Medicine in a few steps.</p>
+            </div>
+
+            <div class="benefit-card">
+                <span class="benefit-icon">⌂</span>
+                <h3>Many Branches</h3>
+                <p>Choose a branch near your area.</p>
+            </div>
+
+            <div class="benefit-card">
+                <span class="benefit-icon">♡</span>
+                <h3>Health First</h3>
+                <p>Your health and care matter to us.</p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- Call To Action -->
+<section class="home-cta-section">
+    <div class="container">
+
+        <div class="home-cta-content">
+            <div>
+                <h2>Need Your Medicine?</h2>
+                <p>
+                    Browse our products and place your order today.
+                </p>
+            </div>
+
+            <a asp-controller="Medicine" asp-action="Index"
+               class="btn btn-light">
+                Browse Medicine
+            </a>
+        </div>
+
+    </div>
+</section>

@@ -1,0 +1,357 @@
+﻿@model Pharmacy.ViewModels.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<main>
+
+    <section class="customer-page-banner">
+        <div class="container">
+
+            <div class="breadcrumb">
+                <a asp-controller="Home" asp-action="Index">Home</a>
+                <span>/</span>
+                <a asp-controller="Cart" asp-action="Index">Cart</a>
+                <span>/</span>
+                <span>Checkout</span>
+            </div>
+
+            <h1>Checkout</h1>
+            <p>Complete your information to place your order.</p>
+
+        </div>
+    </section>
+
+    <section class="checkout-section">
+        <div class="container">
+
+            <form asp-controller="Checkout"
+                  asp-action="PlaceOrder"
+                  method="post"
+                  id="checkoutForm"
+                  data-checkout-form
+                  data-server-checkout>
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger"></div>
+
+                <div class="checkout-layout">
+
+                    <div class="checkout-main">
+
+                        <div class="checkout-card">
+
+                            <div class="checkout-card-header">
+                                <div class="checkout-step">1</div>
+
+                                <div>
+                                    <h2>Customer Information</h2>
+                                    <p>Enter your contact details.</p>
+                                </div>
+                            </div>
+
+                            <div class="form-grid">
+
+                                <div class="form-group">
+                                    <label asp-for="FullName">Full Name *</label>
+
+                                    <input asp-for="FullName"
+                                           class="form-control"
+                                           placeholder="Enter your full name"
+                                           autocomplete="name"
+                                           required />
+
+                                    <span asp-validation-for="FullName"
+                                          class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label asp-for="PhoneNumber">Phone Number *</label>
+
+                                    <input asp-for="PhoneNumber"
+                                           class="form-control"
+                                           placeholder="01XXXXXXXXX"
+                                           autocomplete="tel"
+                                           pattern="01[0-9]{9}"
+                                           maxlength="11"
+                                           required />
+
+                                    <span asp-validation-for="PhoneNumber"
+                                          class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group full-width">
+                                    <label asp-for="Email">Email Address</label>
+
+                                    <input asp-for="Email"
+                                           class="form-control"
+                                           placeholder="example@email.com"
+                                           autocomplete="email" />
+
+                                    <span asp-validation-for="Email"
+                                          class="text-danger"></span>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="checkout-card">
+
+                            <div class="checkout-card-header">
+                                <div class="checkout-step">2</div>
+
+                                <div>
+                                    <h2>Select Branch</h2>
+                                    <p>
+                                        Choose the branch that will
+                                        prepare your order.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label asp-for="BranchId">
+                                    Pharmacy Branch *
+                                </label>
+
+                                <select asp-for="BranchId"
+                                        asp-items="Model.Branches"
+                                        class="form-control"
+                                        required>
+                                    <option value="">Select a branch</option>
+                                </select>
+
+                                <span asp-validation-for="BranchId"
+                                      class="text-danger"></span>
+                            </div>
+
+                            <div class="branch-note">
+                                <span>ⓘ</span>
+                                <p>
+                                    Medicine availability depends
+                                    on the selected branch.
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <div class="checkout-card">
+
+                            <div class="checkout-card-header">
+                                <div class="checkout-step">3</div>
+
+                                <div>
+                                    <h2>Delivery Address</h2>
+                                    <p>Where should we deliver your order?</p>
+                                </div>
+                            </div>
+
+                            <div class="form-grid">
+
+                                <div class="form-group">
+                                    <label asp-for="City">City *</label>
+
+                                    <input asp-for="City"
+                                           class="form-control"
+                                           placeholder="Enter city"
+                                           required />
+
+                                    <span asp-validation-for="City"
+                                          class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label asp-for="Area">Area *</label>
+
+                                    <input asp-for="Area"
+                                           class="form-control"
+                                           placeholder="Enter area"
+                                           required />
+
+                                    <span asp-validation-for="Area"
+                                          class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group full-width">
+                                    <label asp-for="StreetAddress">
+                                        Street Address *
+                                    </label>
+
+                                    <input asp-for="StreetAddress"
+                                           class="form-control"
+                                           placeholder="Street name"
+                                           autocomplete="street-address"
+                                           required />
+
+                                    <span asp-validation-for="StreetAddress"
+                                          class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label asp-for="BuildingNumber">
+                                        Building Number
+                                    </label>
+
+                                    <input asp-for="BuildingNumber"
+                                           class="form-control"
+                                           placeholder="Building number" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label asp-for="ApartmentNumber">
+                                        Apartment Number
+                                    </label>
+
+                                    <input asp-for="ApartmentNumber"
+                                           class="form-control"
+                                           placeholder="Apartment number" />
+                                </div>
+
+                                <div class="form-group full-width">
+                                    <label asp-for="DeliveryNotes">
+                                        Additional Notes
+                                    </label>
+
+                                    <textarea asp-for="DeliveryNotes"
+                                              class="form-control"
+                                              rows="3"
+                                              placeholder="Landmark or delivery instructions"></textarea>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="checkout-card">
+
+                            <div class="checkout-card-header">
+                                <div class="checkout-step">4</div>
+
+                                <div>
+                                    <h2>Payment Method</h2>
+                                    <p>Choose how you want to pay.</p>
+                                </div>
+                            </div>
+
+                            <label class="payment-option selected">
+
+                                <input asp-for="PaymentMethod"
+                                       type="radio"
+                                       value="CashOnDelivery"
+                                       required />
+
+                                <span class="payment-option-icon">EGP</span>
+
+                                <span class="payment-option-content">
+                                    <strong>Cash on Delivery</strong>
+                                    <small>
+                                        Pay when your order arrives.
+                                    </small>
+                                </span>
+
+                                <span class="payment-option-check">✓</span>
+
+                            </label>
+
+                            <span asp-validation-for="PaymentMethod"
+                                  class="text-danger"></span>
+
+                            <div class="payment-note">
+                                Online payment is not available in
+                                this version.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <aside class="checkout-sidebar">
+
+                        <div class="summary-card">
+
+                            <h2>Order Summary</h2>
+
+                            <div class="checkout-cart-items"
+                                 data-checkout-items>
+
+                                @if (Model.Items != null && Model.Items.Any())
+                                {
+                                    @foreach (var item in Model.Items)
+                                    {
+                                        <div class="summary-row">
+                                            <span>
+                                                @item.MedicineName × @item.Quantity
+                                            </span>
+
+                                            <strong>
+                                                EGP @item.Total.ToString("N2")
+                                            </strong>
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <p class="summary-empty">
+                                        Your cart is empty.
+                                    </p>
+                                }
+
+                            </div>
+
+                            <div class="summary-divider"></div>
+
+                            <div class="summary-row">
+                                <span>Subtotal</span>
+
+                                <strong data-cart-subtotal>
+                                    EGP @Model.SubTotal.ToString("N2")
+                                </strong>
+                            </div>
+
+                            <div class="summary-row">
+                                <span>Delivery Fee</span>
+
+                                <strong data-cart-delivery>
+                                    EGP @Model.DeliveryFee.ToString("N2")
+                                </strong>
+                            </div>
+
+                            <div class="summary-divider"></div>
+
+                            <div class="summary-row summary-total">
+                                <span>Total</span>
+
+                                <strong data-cart-total>
+                                    EGP @Model.Total.ToString("N2")
+                                </strong>
+                            </div>
+
+                            <button type="submit"
+                                    class="btn btn-primary btn-block"
+                                    id="placeOrderButton">
+                                Place Order
+                            </button>
+
+                            <p class="summary-note">
+                                By placing your order, you agree
+                                to our order terms.
+                            </p>
+
+                            <a asp-controller="Cart"
+                               asp-action="Index"
+                               class="back-to-cart">
+                                ← Back to Cart
+                            </a>
+
+                        </div>
+
+                    </aside>
+
+                </div>
+
+            </form>
+
+        </div>
+    </section>
+
+</main>

@@ -1,0 +1,73 @@
+﻿@model Pharmacy.ViewModels.MedicineViewModel
+
+@{
+    ViewData["Title"] = "Edit Medicine";
+}
+
+<div class="container mt-4">
+    <h2>Edit Medicine</h2>
+
+    <form asp-controller="Medicine" asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="Id" />
+
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label">Medicine Name</label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label">Description</label>
+            <textarea asp-for="Description" class="form-control"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Price" class="form-label">Price</label>
+            <input asp-for="Price" class="form-control" />
+            <span asp-validation-for="Price" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="CategoryId" class="form-label">Category</label>
+            <select asp-for="CategoryId"
+                    asp-items="@(new SelectList(ViewBag.Categories, "Id", "Name"))"
+                    class="form-select">
+                <option value="">Select Category</option>
+            </select>
+            <span asp-validation-for="CategoryId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Barcode" class="form-label">Barcode</label>
+            <input asp-for="Barcode" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="DosageForm" class="form-label">Dosage Form</label>
+            <input asp-for="DosageForm" class="form-control" />
+        </div>
+
+        <div class="form-check mb-3">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label">Active</label>
+        </div>
+
+        <div class="form-check mb-3">
+            <input asp-for="RequiresPrescription" class="form-check-input" />
+            <label asp-for="RequiresPrescription" class="form-check-label">
+                Requires Prescription
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+
+        <a asp-controller="Admin"
+           asp-action="Medicines"
+           class="btn btn-secondary">
+            Cancel
+        </a>
+    </form>
+</div>

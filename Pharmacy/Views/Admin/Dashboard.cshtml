@@ -1,0 +1,483 @@
+﻿@using Pharmacy.BLL.Entities
+@using Pharmacy.BLL.Enums
+@using Pharmacy.ViewModels
+
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["Subtitle"] = "Welcome back, Admin";
+    ViewData["Page"] = "dashboard";
+    ViewData["ActivePage"] = "Dashboard";
+
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    int totalCategories = ViewBag.TotalCategories ?? 0;
+    int totalMedicines = ViewBag.TotalMedicines ?? 0;
+    int activeBranches = ViewBag.ActiveBranches ?? 0;
+    int totalOrders = ViewBag.TotalOrders ?? 0;
+
+    decimal totalSales = ViewBag.TotalSales ?? 0m;
+    decimal todaySales = ViewBag.TodaySales ?? 0m;
+    decimal monthSales = ViewBag.MonthSales ?? 0m;
+    decimal yearSales = ViewBag.YearSales ?? 0m;
+
+    var recentOrders = ViewBag.RecentOrders as List<Order>
+        ?? new List<Order>();
+
+    var lowStockMedicines =
+        ViewBag.LowStockMedicines as List<LowStockMedicineViewModel>
+        ?? new List<LowStockMedicineViewModel>();
+
+    var dailyBranchSales = ViewBag.DailyBranchSales;
+    var monthlyBranchSales = ViewBag.MonthlyBranchSales;
+    var yearlyBranchSales = ViewBag.YearlyBranchSales;
+}
+
+<section class="page-header">
+    <div class="page-heading">
+        <h2>Overview</h2>
+        <p>Here is what's happening with your pharmacy today.</p>
+    </div>
+
+    <div class="page-actions">
+        <span class="date-display" id="dashboardDate">Today</span>
+    </div>
+</section>
+
+<section class="stats-grid" id="dashboardStats">
+
+    <article class="stat-card">
+        <div class="stat-card-top">
+            <span class="stat-label">Total Sales</span>
+            <span class="stat-icon green">↗</span>
+        </div>
+
+        <h3 class="stat-value" id="totalSales">
+            @totalSales.ToString("N2") EGP
+        </h3>
+
+        <p class="stat-description">All paid orders</p>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-card-top">
+            <span class="stat-label">Total Orders</span>
+            <span class="stat-icon blue">▣</span>
+        </div>
+
+        <h3 class="stat-value" id="totalOrders">
+            @totalOrders
+        </h3>
+
+        <p class="stat-description">All customer orders</p>
+    </article>
+
+    <a asp-controller="Admin"
+       asp-action="Medicines"
+       class="stat-card"
+       style="text-decoration: none; color: inherit; display: block;">
+
+        <div class="stat-card-top">
+            <span class="stat-label">Total Medicines</span>
+            <span class="stat-icon orange">▤</span>
+        </div>
+
+        <h3 class="stat-value">@totalMedicines</h3>
+
+        <p class="stat-description">Manage medicines →</p>
+    </a>
+
+    <a asp-controller="Admin"
+       asp-action="Branches"
+       class="stat-card"
+       style="text-decoration: none; color: inherit; display: block;">
+
+        <div class="stat-card-top">
+            <span class="stat-label">Active Branches</span>
+            <span class="stat-icon red">⌂</span>
+        </div>
+
+        <h3 class="stat-value">@activeBranches</h3>
+
+        <p class="stat-description">Manage branches →</p>
+    </a>
+
+    <a asp-controller="Category"
+       asp-action="Index"
+       class="stat-card"
+       style="text-decoration: none; color: inherit; display: block;">
+
+        <div class="stat-card-top">
+            <span class="stat-label">Total Categories</span>
+            <span class="stat-icon blue">▧</span>
+        </div>
+
+        <h3 class="stat-value">@totalCategories</h3>
+
+        <p class="stat-description">Manage categories →</p>
+    </a>
+
+</section>
+
+<!-- Sales Overview -->
+<section class="dashboard-section">
+    <div class="dashboard-section-header">
+        <div>
+            <h3 class="dashboard-section-title">Sales Overview</h3>
+            <p>Sales performance by period</p>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+
+        <article class="stat-card">
+            <div class="stat-card-top">
+                <span class="stat-label">Today's Sales</span>
+                <span class="stat-icon green">↗</span>
+            </div>
+
+            <h3 class="stat-value">
+                @todaySales.ToString("N2") EGP
+            </h3>
+
+            <p class="stat-description">Paid orders created today</p>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-card-top">
+                <span class="stat-label">This Month</span>
+                <span class="stat-icon blue">▦</span>
+            </div>
+
+            <h3 class="stat-value">
+                @monthSales.ToString("N2") EGP
+            </h3>
+
+            <p class="stat-description">Paid orders this month</p>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-card-top">
+                <span class="stat-label">This Year</span>
+                <span class="stat-icon orange">▤</span>
+            </div>
+
+            <h3 class="stat-value">
+                @yearSales.ToString("N2") EGP
+            </h3>
+
+            <p class="stat-description">Paid orders this year</p>
+        </article>
+
+    </div>
+</section>
+
+<!-- Daily Branch Sales -->
+<section class="dashboard-section">
+    <div class="dashboard-section-header">
+        <div>
+            <h3 class="dashboard-section-title">Daily Branch Sales</h3>
+            <p>Sales for each branch today</p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Branch</th>
+                    <th>Sales</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (dailyBranchSales != null && dailyBranchSales.Count > 0)
+                {
+                    foreach (var branch in dailyBranchSales)
+                    {
+                        <tr>
+                            <td>@branch.BranchName</td>
+                            <td>@(((decimal)branch.TotalSales).ToString("N2")) EGP</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="2" class="text-center">
+                            No branch sales found today.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Monthly Branch Sales -->
+<section class="dashboard-section">
+    <div class="dashboard-section-header">
+        <div>
+            <h3 class="dashboard-section-title">Monthly Branch Sales</h3>
+            <p>Sales for each branch this month</p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Branch</th>
+                    <th>Sales</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (monthlyBranchSales != null && monthlyBranchSales.Count > 0)
+                {
+                    foreach (var branch in monthlyBranchSales)
+                    {
+                        <tr>
+                            <td>@branch.BranchName</td>
+                            <td>@(((decimal)branch.TotalSales).ToString("N2")) EGP</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="2" class="text-center">
+                            No branch sales found this month.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Yearly Branch Sales -->
+<section class="dashboard-section">
+    <div class="dashboard-section-header">
+        <div>
+            <h3 class="dashboard-section-title">Yearly Branch Sales</h3>
+            <p>Sales for each branch this year</p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Branch</th>
+                    <th>Sales</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (yearlyBranchSales != null && yearlyBranchSales.Count > 0)
+                {
+                    foreach (var branch in yearlyBranchSales)
+                    {
+                        <tr>
+                            <td>@branch.BranchName</td>
+                            <td>@(((decimal)branch.TotalSales).ToString("N2")) EGP</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="2" class="text-center">
+                            No branch sales found this year.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="dashboard-grid">
+
+    <div class="dashboard-section">
+
+        <div class="dashboard-section-header">
+            <div>
+                <h3 class="dashboard-section-title">Recent Orders</h3>
+                <p>Latest customer orders</p>
+            </div>
+
+            <a asp-controller="Admin"
+               asp-action="Orders"
+               class="btn btn-outline btn-sm">
+                View All
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="admin-table" id="recentOrdersTable">
+                <thead>
+                    <tr>
+                        <th scope="col">Order ID</th>
+                        <th scope="col">Customer</th>
+                        <th scope="col">Branch</th>
+                        <th scope="col">Total</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="recentOrdersTableBody">
+                    @if (recentOrders.Any())
+                    {
+                        foreach (var order in recentOrders)
+                        {
+                            var statusClass = order.Status switch
+                            {
+                                OrderStatus.Delivered => "badge-success",
+                                OrderStatus.Cancelled => "badge-danger",
+                                OrderStatus.Pending => "badge-warning",
+                                OrderStatus.Confirmed => "badge-info",
+                                OrderStatus.Preparing => "badge-info",
+                                OrderStatus.OutForDelivery => "badge-info",
+                                _ => "badge-secondary"
+                            };
+
+                            <tr>
+                                <td>#ORD-@order.Id</td>
+                                <td>@(order.User?.FullName ?? "Unknown")</td>
+                                <td>@(order.Branch?.Name ?? "Unknown")</td>
+                                <td>@order.TotalAmount.ToString("N2") EGP</td>
+                                <td>
+                                    <span class="badge @statusClass">
+                                        @order.Status
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center">
+                                No orders found.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <div class="dashboard-section">
+
+        <div class="dashboard-section-header">
+            <div>
+                <h3 class="dashboard-section-title">Low Stock Medicines</h3>
+                <p>Medicines that need attention</p>
+            </div>
+
+            <a asp-controller="Admin"
+               asp-action="Medicines"
+               class="btn btn-outline btn-sm">
+                View All
+            </a>
+        </div>
+
+        <div class="low-stock-list" id="lowStockList">
+
+            @if (lowStockMedicines.Any())
+            {
+                foreach (var medicine in lowStockMedicines)
+                {
+                    <div class="low-stock-item">
+                        <div class="medicine-info">
+                            <div class="medicine-placeholder">
+                                @(string.IsNullOrWhiteSpace(medicine.Name)
+                                                        ? "?"
+                                                        : medicine.Name.Substring(0, 1).ToUpper())
+                    </div>
+
+                            <div>
+                                <strong>@medicine.Name</strong>
+                                <span>Medicine ID: MED-@medicine.Id</span>
+                            </div>
+                        </div>
+
+                        <div class="stock-info">
+                            <strong>@medicine.AvailableQuantity</strong>
+
+                    @if (medicine.IsOutOfStock)
+                            {
+                                <span class="badge badge-danger">Out of Stock</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-warning">Low Stock</span>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="low-stock-item">
+                    <div class="medicine-info">
+                        <div class="medicine-placeholder">✓</div>
+                        <div>
+                            <strong>All medicines are sufficiently stocked</strong>
+                            <span>No low-stock medicines found.</span>
+                        </div>
+                    </div>
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="dashboard-section quick-actions-section">
+
+    <div class="dashboard-section-header">
+        <div>
+            <h3 class="dashboard-section-title">Quick Actions</h3>
+            <p>Access common management tasks</p>
+        </div>
+    </div>
+
+    <div class="quick-actions">
+
+        <a asp-controller="Admin"
+           asp-action="Medicines"
+           class="quick-action-card">
+            <span class="quick-action-icon">+</span>
+            <strong>Manage Medicines</strong>
+            <span>View and manage products</span>
+        </a>
+
+        <a asp-controller="Admin"
+           asp-action="Branches"
+           class="quick-action-card">
+            <span class="quick-action-icon">⌂</span>
+            <strong>Manage Branches</strong>
+            <span>View pharmacy branches</span>
+        </a>
+
+        <a asp-controller="Admin"
+           asp-action="Orders"
+           class="quick-action-card">
+            <span class="quick-action-icon">▣</span>
+            <strong>Manage Orders</strong>
+            <span>Review customer orders</span>
+        </a>
+
+    </div>
+
+</section>
+
+<footer class="admin-footer">
+    <p>PharmaCare Management System</p>
+    <span>Version 1.0</span>
+</footer>

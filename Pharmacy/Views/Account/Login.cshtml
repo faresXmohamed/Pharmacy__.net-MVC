@@ -1,0 +1,90 @@
+﻿@model Pharmacy.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Login";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+
+<section class="auth-card">
+
+    <div class="auth-header">
+        <h1>Welcome Back</h1>
+        <p>Login to access your PharmaCare account.</p>
+    </div>
+
+    <form asp-controller="Account"
+          asp-action="Login"
+          method="post"
+          id="loginForm"
+          data-auth-form>
+
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="form-group">
+            <label asp-for="Email">Email Address</label>
+
+            <input asp-for="Email"
+                   class="form-control"
+                   placeholder="Enter your email"
+                   autocomplete="email">
+
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+
+            <div class="form-label-row">
+                <label asp-for="Password">Password</label>
+
+                <a href="#" class="auth-forgot-link">
+                    Forgot Password?
+                </a>
+            </div>
+
+            <div class="password-input-wrapper">
+
+                <input asp-for="Password"
+                       class="form-control"
+                       placeholder="Enter your password"
+                       autocomplete="current-password">
+
+                <button type="button"
+                        class="password-toggle"
+                        data-password-toggle="Password"
+                        aria-label="Show password">
+                    Show
+                </button>
+
+            </div>
+
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+
+        <div class="auth-options">
+            <label class="auth-checkbox">
+
+                <input asp-for="RememberMe">
+
+                <span>Remember Me</span>
+
+            </label>
+        </div>
+
+        <button type="submit"
+                class="btn btn-primary btn-block auth-submit">
+            Login
+        </button>
+
+    </form>
+
+    <div class="auth-switch">
+        <p>
+            Don't have an account?
+
+            <a asp-controller="Account" asp-action="Register">
+                Create Account
+            </a>
+        </p>
+    </div>
+
+</section>

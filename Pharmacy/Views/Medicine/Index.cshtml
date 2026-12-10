@@ -1,0 +1,178 @@
+﻿
+@model List<Pharmacy.BLL.Entities.Medicine>
+
+@{
+    ViewData["Title"] = "Medicines";
+}
+@Html.AntiForgeryToken()
+<main>
+
+    <section class="customer-page-banner">
+        <div class="container">
+            <div class="breadcrumb">
+                <a asp-controller="Home" asp-action="Index">Home</a>
+                <span>/</span>
+                <span>Medicines</span>
+            </div>
+
+            <h1>Our Medicines</h1>
+            <p>Browse our products and find what you need.</p>
+        </div>
+    </section>
+
+    <section class="medicines-page-section">
+        <div class="container">
+            <div class="medicines-layout">
+
+                <aside class="medicines-sidebar">
+                    <div class="filter-card">
+
+                        <div class="filter-header">
+                            <h2>Filters</h2>
+                            <button type="button"
+                                    class="filter-reset"
+                                    data-clear-filters>
+                                Clear All
+                            </button>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="medicineSearch">Search Medicines</label>
+
+                            <div class="filter-search">
+                                <span>⌕</span>
+                                <input type="search"
+                                       id="medicineSearch"
+                                       placeholder="Medicine name..."
+                                       data-medicine-search
+                                       data-medicine-target=".product-card">
+                            </div>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="categoryFilter">Category</label>
+
+                            <select id="categoryFilter"
+                                    class="form-control"
+                                    data-category-filter>
+                                <option value="all">All Categories</option>
+
+                                @foreach (var category in ViewBag.Categories)
+                                {
+                                    <option value="@category.Id"
+                                            selected="@(category.Id.ToString() == Context.Request.Query["category"].ToString())">
+                                        @category.Name
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="branchFilter">Branch</label>
+
+                            <select id="branchFilter"
+                                    class="form-control"
+                                    data-branch-filter>
+                                <option value="all">All Branches</option>
+
+                                @foreach (var branch in ViewBag.Branches)
+                                {
+                                    <option value="@branch.Id">@branch.Name</option>
+                                }
+                            </select>
+                        </div>
+
+                    </div>
+                </aside>
+
+                <div class="medicines-main">
+
+                    <div class="medicines-toolbar">
+                        <div>
+                            <h2>All Products</h2>
+                            <p>Browse our available medicines.</p>
+                        </div>
+
+                        <select class="form-control"
+                                aria-label="Sort products"
+                                data-product-sort>
+                            <option value="default">Default Sorting</option>
+                            <option value="price-low">Price: Low to High</option>
+                            <option value="price-high">Price: High to Low</option>
+                            <option value="name">Name: A to Z</option>
+                        </select>
+                    </div>
+
+                    <div class="products-grid">
+
+                        @foreach (var medicine in Model)
+                        {
+                            <article class="product-card"
+                                     data-medicine-item
+                                     data-category="@medicine.CategoryId"
+                                     data-branch="@string.Join(",", medicine.BranchInventories.Select(bi => bi.BranchId))">
+
+                                <div class="product-image">
+
+                                    @if (!string.IsNullOrEmpty(medicine.ImageUrl))
+                                    {
+                                        <img src="@medicine.ImageUrl"
+                                             alt="@medicine.Name" />
+                                    }
+                                    else
+                                    {
+                                        <div class="product-image-placeholder">
+                                            <span>MED</span>
+                                        </div>
+                                    }
+
+                                </div>
+
+                                <div class="product-info">
+
+                                    <span class="product-category">
+                                        @medicine.Category?.Name
+                                    </span>
+
+                                    <h3>@medicine.Name</h3>
+
+                                    <p class="product-description">
+                                        @medicine.Description
+                                    </p>
+
+                                    <div class="product-bottom">
+
+                                        <strong class="product-price">
+                                            EGP @medicine.Price
+                                        </strong>
+
+                                        <button type="button"
+                                                class="btn btn-primary btn-sm"
+                                                data-add-to-cart
+                                                data-product-id="@medicine.Id"
+                                                data-product-name="@medicine.Name"
+                                                data-product-price="@medicine.Price"
+                                                data-product-image="@medicine.ImageUrl">
+                                            Add
+                                        </button>
+
+                                    </div>
+                                </div>
+                            </article>
+                        }
+
+                    </div>
+
+                    <div class="empty-state"
+                         data-medicines-empty
+                         hidden>
+                        <h3>No medicines found</h3>
+                        <p>Try another search or category.</p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+```

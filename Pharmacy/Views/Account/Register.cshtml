@@ -1,0 +1,128 @@
+﻿@model Pharmacy.ViewModels.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Create Account";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+
+<section class="auth-card">
+
+    <div class="auth-header">
+        <h1>Create Account</h1>
+        <p>Join PharmaCare and order your medicines easily.</p>
+    </div>
+
+    <form asp-controller="Account"
+          asp-action="Register"
+          method="post"
+          id="registerForm"
+          data-auth-form>
+
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="form-group">
+            <label asp-for="FullName">Full Name</label>
+            <input asp-for="FullName"
+                   class="form-control"
+                   placeholder="Enter your full name"
+                   autocomplete="name"
+                   minlength="3">
+            <span asp-validation-for="FullName" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="PhoneNumber">Phone Number</label>
+            <input type="tel"
+                   id="PhoneNumber"
+                   name="PhoneNumber"
+                   class="form-control"
+                   placeholder="01XXXXXXXXX"
+                   autocomplete="tel"
+                   pattern="01[0-9]{9}"
+                   maxlength="11"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Email">Email Address</label>
+            <input asp-for="Email"
+                   class="form-control"
+                   placeholder="Enter your email"
+                   autocomplete="email">
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Password">Password</label>
+
+            <div class="password-input-wrapper">
+                <input asp-for="Password"
+                       class="form-control"
+                       placeholder="Create a password"
+                       autocomplete="new-password">
+
+                <button type="button"
+                        class="password-toggle"
+                        data-password-toggle="Password"
+                        aria-label="Show password">
+                    Show
+                </button>
+            </div>
+
+            <small class="form-hint">
+                Use at least 8 characters.
+            </small>
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="ConfirmPassword">Confirm Password</label>
+
+            <div class="password-input-wrapper">
+                <input asp-for="ConfirmPassword"
+                       class="form-control"
+                       placeholder="Confirm your password"
+                       autocomplete="new-password">
+
+                <button type="button"
+                        class="password-toggle"
+                        data-password-toggle="ConfirmPassword"
+                        aria-label="Show password">
+                    Show
+                </button>
+            </div>
+
+            <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+        </div>
+
+        <div class="auth-options">
+            <label class="auth-checkbox">
+                <input type="checkbox"
+                       name="terms"
+                       value="accepted"
+                       required>
+
+                <span>
+                    I agree to the Terms and Privacy Policy.
+                </span>
+            </label>
+        </div>
+
+        <button type="submit"
+                class="btn btn-primary btn-block auth-submit">
+            Create Account
+        </button>
+
+    </form>
+
+    <div class="auth-switch">
+        <p>
+            Already have an account?
+
+            <a asp-controller="Account" asp-action="Login">
+                Login
+            </a>
+        </p>
+    </div>
+
+</section>
